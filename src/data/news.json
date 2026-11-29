@@ -222,7 +222,49 @@
     "목표 기록별 페이스표"
    ],
    "kind": "scrap"
+  },
+  {
+   "id": "sbs-cpr-delay-7min",
+   "date": "2026-11-26",
+   "tag": "안전",
+   "title": "결승선 500m 앞 쓰러진 러너, 심폐소생술은 7분 넘게 걸렸다",
+   "orig": "[에디터픽] 마라톤 뛰다 갑자기 '픽'..\"이게 말이 됩니까?\"",
+   "source": "SBS",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008865063",
+   "sum": "SBS 뉴스토리가 10월 서울시 공동 주최 대회에서 결승선 약 500m 앞에서 쓰러져 숨진 20대 참가자 사고를 다시 짚었습니다. 주최 측 대응 기록을 보면 의료진의 심폐소생술은 쓰러진 뒤 7분이 넘어서야 시작됐습니다. 한국스포츠안전재단 매뉴얼이 제시하는 심정지 골든타임은 4분입니다.",
+   "link": [
+    "news/finish-line-cardiac-risk",
+    "결승선 앞 사고와 심장 읽기"
+   ],
+   "kind": "scrap"
+  },
+  {
+   "id": "ambulance-blocked-seoul-course",
+   "date": "2026-11-26",
+   "tag": "이슈",
+   "title": "마라톤 코스에 갇힌 119 구급차, 러너 30명 지나간 뒤에야 유턴",
+   "orig": "119 Ambulance Blocked by Marathon Runners Spark Public Outrage: \"Are Records More Important Than Life?\"",
+   "source": "SBS",
+   "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008865129",
+   "sum": "광화문에서 잠실종합운동장까지 이어진 서울 도심 대회 코스에서 119 구급차가 참가자들 사이에 막혀 유턴하지 못하는 영상이 유튜브에 올라왔습니다. 구급차는 30명가량이 지나간 뒤에야 방향을 돌렸고, 촬영 장소는 건국대병원 인근으로 알려졌습니다. 누리꾼들은 길을 비키지 않은 참가자와 통제를 못 한 주최 측을 함께 비판했습니다.",
+   "link": null,
+   "kind": "scrap"
+  },
+  {
+   "id": "seoul-marathons-quadruple",
+   "date": "2026-11-28",
+   "tag": "정책",
+   "title": "교통 통제 필요한 서울 마라톤, 3년 새 7개에서 28개로",
+   "orig": "Seoul Marathons Quadruple in Three Years, Blocking Roads and Ambulances",
+   "source": "서울경제",
+   "url": "https://en.sedaily.com/society/2026/11/28/seoul-marathons-quadruple-in-three-years-blocking-roads-and",
+   "sum": "서울시와 서울경찰청이 진선미 의원실에 낸 자료에 따르면 경찰 교통 통제가 필요한 서울 마라톤은 2022년 7개에서 2025년 28개로 늘었고, 시에 들어온 민원도 141건에서 1,012건으로 급증했습니다. 지난해에만 버스 1,437개 노선이 우회하고 경찰 2,712명이 동원됐습니다. 서울시는 2027년 대회 코스와 일정을 원점에서 다시 협의하고, 2027년 4월부터는 1,000명 이상 대회가 안전계획을 미리 지자체에 내야 합니다.",
+   "link": [
+    "calendar",
+    "대회 일정 보기"
+   ],
+   "kind": "scrap"
   }
  ],
- "updated": "2026-11-26"
+ "updated": "2026-11-30"
 }
