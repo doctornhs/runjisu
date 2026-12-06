@@ -632,6 +632,21 @@ for _c in COLUMNS['items']:
                           'dek': _c['desc'], 'url': (cfg['siteUrl'] + '/column/' + _c['id'] + '/') if cfg['siteUrl'] else ''})
 NEWS['items'].sort(key=lambda x: x['date'], reverse=True)
 GUIDES = json.loads(read(SRC, 'data', 'guides.json'))
+VIDEOS = json.loads(read(SRC, 'data', 'videos.json'))
+
+def video_html(key):
+    """러닝 쇼츠: 누르기 전에는 유튜브를 부르지 않는 카드(한국어 사이트만)"""
+    ks = VIDEOS['at'].get(key)
+    if not ks or L() != 'ko' or not CUR.get('site'):
+        return ''
+    e = html.escape; hid = 'vd-' + re.sub(r'[^\w-]', '-', key)
+    cards = ''.join(
+        f'<figure class="yt"><button type="button" class="yt-play" data-yt="{e(v["yt"])}" data-title="{e(v["title"])}" aria-label="{e(v["title"])} 영상 재생">'
+        f'<span class="yt-ic" aria-hidden="true">▶</span><b>{e(v["title"])}</b><small>런지수 러닝 쇼츠</small></button>'
+        f'<figcaption><a href="https://www.youtube.com/shorts/{e(v["yt"])}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></figcaption></figure>'
+        for v in (VIDEOS['videos'][k] for k in ks))
+    return (f'  <section class="panel vids" aria-labelledby="{hid}">\n    <h2 id="{hid}">영상으로 보기</h2>\n'
+            f'    <div class="yt-row">{cards}</div>\n  </section>\n')
 
 NEWS_TAG = {'칼럼': ('✍️', '#334155', '#8193b2'), '안전': ('❤️', '#d93a54', '#ff8a96'), '대회': ('🏁', '#1f47e6', '#6f8cff'), '기록': ('⏱️', '#087a5c', '#36cfa0'),
             '정책': ('🏛️', '#5b3fd0', '#a38bff'), '이슈': ('📣', '#b85e0c', '#ffb35c'), '엘리트': ('🥇', '#8a6a00', '#f0c541')}
@@ -716,7 +731,7 @@ def news_page(x):
     </div>
     <section class="panel prose sci-body" aria-label="핵심 내용">
 {pts}    </section>
-    <section class="panel warn" aria-labelledby="news-take-h">
+{video_html('news:' + x['id'])}    <section class="panel warn" aria-labelledby="news-take-h">
       <h2 id="news-take-h">{e(brand())}가 덧붙이면</h2>
       {take}
     </section>
@@ -812,7 +827,7 @@ def sci_page(n, a):
     </div>
     <section class="panel prose sci-body">
 {secs}    </section>
-    <section class="panel warn" aria-labelledby="sci-ortho-h">
+{video_html('science:' + a['id'])}    <section class="panel warn" aria-labelledby="sci-ortho-h">
       <h2 id="sci-ortho-h">정형외과 전문의의 한마디</h2>
       <p>{e(a["ortho"])}</p>
     </section>
@@ -925,7 +940,7 @@ def column_page(c):
     </div>
     <section class="panel prose sci-body col-body">
 {''.join(f'      <p>{e(x)}</p>{chr(10)}' for x in c["body"])}    </section>
-    <section class="panel" aria-labelledby="col-split-h">
+{video_html('column:' + c['id'])}    <section class="panel" aria-labelledby="col-split-h">
       <h2 id="col-split-h">구간 기록지</h2>
       {split_chart(c["splits"])}
       <div class="table-wrap"><table class="split-table"><thead><tr><th scope="col">지점</th><th scope="col">통과 시각</th><th scope="col">구간 페이스</th><th scope="col">남자부 순위</th></tr></thead><tbody>{rows}</tbody></table></div>
@@ -1015,7 +1030,7 @@ def injury_page(x, others):
       </ul>
     </section>
   </div>
-{guide_html('injury:' + x['slug'])}  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
+{video_html('injury:' + x['slug'])}{guide_html('injury:' + x['slug'])}  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
   <aside class="ad" data-ad="injurypage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
   <nav class="next three" aria-label="{e(T('다른 부상'))}">
     {near}<a href="#injury"><b>{e(T('러닝 부상 전체'))}</b><span>{e(T('무릎, 정강이, 발, 허벅지 부상을 한눈에 봅니다.'))}</span><i>{e(T('전체 보기'))} →</i></a>
@@ -1225,6 +1240,8 @@ def view_html(vid, flags):
             out = out.replace(PICK_AT[vid], pk + PICK_AT[vid], 1)
         elif out.endswith('</section>\n'):
             out = out[:-len('</section>\n')] + pk + '</section>\n'
+    if vid in VIDEOS['at'] and flags.get('site') and L() == 'ko' and out.endswith('</section>\n'):
+        out = out[:-len('</section>\n')] + video_html(vid) + '</section>\n'
     if vid in GUIDES and flags.get('site') and L() == 'ko' and out.endswith('</section>\n'):
         out = out[:-len('</section>\n')] + guide_html(vid) + '</section>\n'
     return out

@@ -1,0 +1,28 @@
+{
+ "videos": {
+  "wall": {"yt": "dDaw4BB3hto", "title": "30km의 벽은 왜 올까"},
+  "knee": {"yt": "YJL3zUx8RUY", "title": "러너 무릎 통증, 아픈 위치로 보는 원인"},
+  "shin": {"yt": "3wAVtkNIc-0", "title": "정강이 통증: 신스플린트일까 피로골절일까"},
+  "death": {"yt": "bmYZctwSVNE", "title": "달리다 쓰러지는 이유: 러닝 중 사망 원인"},
+  "lactate": {"yt": "tSrjSioeSrU", "title": "젖산 역치, 짧게 이해하기"},
+  "economy": {"yt": "IGB7H5ISQRg", "title": "러닝 이코노미: 같은 힘으로 더 빠르게"},
+  "intensity": {"yt": "7Su235gYFEM", "title": "훈련 강도 5단계"},
+  "adapt": {"yt": "HojL-vdEi2A", "title": "훈련 적응과 회복"}
+ },
+ "at": {
+  "injury": ["knee", "shin"],
+  "injury:runners-knee": ["knee"],
+  "injury:it-band-syndrome": ["knee"],
+  "injury:shin-splints": ["shin"],
+  "injury:stress-fracture": ["shin"],
+  "column:incheon-marathon-2026": ["wall"],
+  "race": ["wall"],
+  "news:finish-line-cardiac-risk": ["death"],
+  "science:lactate-threshold": ["lactate"],
+  "science:running-economy": ["economy"],
+  "science:training-intensities": ["intensity"],
+  "science:training-adaptation": ["adapt"],
+  "heart": ["intensity"],
+  "plan": ["adapt"]
+ }
+}

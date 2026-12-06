@@ -1208,6 +1208,16 @@
     });
   })();
 
+  /* ───────── 러닝 쇼츠: 누를 때만 유튜브를 불러온다 ───────── */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.yt-play'); if (!b) return;
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) + '?autoplay=1&rel=0&playsinline=1';
+    f.title = b.dataset.title || 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.loading = 'lazy'; f.className = 'yt-frame'; b.replaceWith(f);
+    track('video_play', { id: b.dataset.yt });
+  });
+
   /* ───────── 마라톤 뉴스: 검색과 분류 ───────── */
   (function initNews() {
     const box = $('#news-list'); if (!box) return;

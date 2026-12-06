@@ -1301,3 +1301,5 @@
 §0c0c821 Tap the Share button at the bottom of Safari, then choose ‘Add to Home Screen’. It opens like an app and calculates even offline.
 §c0f925d {name} {year}: {events}. {place}. Entry: {reg}
 §78e6bab {name} runners
+§3d873f7 <b>Weather and air quality</b> The home-screen weather is fetched by sending your chosen area's coordinates to the Norwegian Meteorological Institute (MET Norway) and Open-Meteo. Your device location is used only if you tap "My location", and only coordinates rounded to about 10 km are sent. Your IP address reaches both services' servers in the process. Your chosen area and the weather data are stored only on your device.
+§eee2317 <b>YouTube videos</b> Videos on some pages load from YouTube (youtube-nocookie.com) only when you press the play button. After that, Google may use cookies and device information, and Google's privacy policy applies.
