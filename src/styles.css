@@ -667,3 +667,26 @@ summary.ncard::marker{content:''}
 .pick small{font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 .pick i{font-style:normal;font-size:14px;font-weight:800;color:var(--accent)}
 .pick-disc{font-size:12.5px}
+/* 도구 해설·FAQ·칼럼 */
+.guide h3{font-size:17px;margin:18px 0 6px}
+.guide-list{list-style:none;padding:0;display:grid;gap:10px}
+.guide-list li{line-height:1.7}
+.guide-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.guide-links a{font-weight:700}
+.faq details{border-top:1px solid var(--line);padding:12px 0}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{font-weight:700;cursor:pointer;line-height:1.5}
+.faq details p{margin:8px 0 0;line-height:1.75;color:var(--ink-2)}
+.nnote{background:var(--paper);border-radius:12px;padding:10px 12px;line-height:1.7}
+.nnote b{color:var(--accent);margin-right:6px}
+.byline{font-size:14px;color:var(--ink-2);margin:6px 0 0}
+.col-body p{font-size:17px;line-height:1.9}
+.split-chart{width:100%;height:auto;display:block;margin:6px 0 12px}
+.split-chart text{font-size:12px;fill:var(--ink-2)}
+.split-chart .g{stroke:var(--line);stroke-width:1}
+.split-chart .avg{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:5 5}
+.split-chart .avg-t{fill:var(--ink-2);font-weight:700}
+.split-chart .ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.split-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.split-table th,.split-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
+.split-table th[scope=row],.split-table thead th:first-child{text-align:left}

@@ -626,9 +626,14 @@ TERMS = json.loads(read(SRC, 'data', 'terms.json'))
 INJURIES = json.loads(read(SRC, 'data', 'injuries.json'))
 SCIENCE = json.loads(read(SRC, 'data', 'science.json'))
 NEWS = json.loads(read(SRC, 'data', 'news.json'))
+COLUMNS = json.loads(read(SRC, 'data', 'columns.json'))
+for _c in COLUMNS['items']:
+    NEWS['items'].append({'kind': 'column', 'id': _c['id'], 'date': _c['date'], 'tag': '칼럼', 'title': _c['title'],
+                          'dek': _c['desc'], 'url': (cfg['siteUrl'] + '/column/' + _c['id'] + '/') if cfg['siteUrl'] else ''})
 NEWS['items'].sort(key=lambda x: x['date'], reverse=True)
+GUIDES = json.loads(read(SRC, 'data', 'guides.json'))
 
-NEWS_TAG = {'안전': ('❤️', '#d93a54', '#ff8a96'), '대회': ('🏁', '#1f47e6', '#6f8cff'), '기록': ('⏱️', '#087a5c', '#36cfa0'),
+NEWS_TAG = {'칼럼': ('✍️', '#334155', '#8193b2'), '안전': ('❤️', '#d93a54', '#ff8a96'), '대회': ('🏁', '#1f47e6', '#6f8cff'), '기록': ('⏱️', '#087a5c', '#36cfa0'),
             '정책': ('🏛️', '#5b3fd0', '#a38bff'), '이슈': ('📣', '#b85e0c', '#ffb35c'), '엘리트': ('🥇', '#8a6a00', '#f0c541')}
 
 def news_thumb(x):
@@ -638,16 +643,17 @@ def news_thumb(x):
 def news_item(x):
     """뉴스 카드 한 장. 런지수 정리 글은 그 쪽으로, 스크랩은 눌러서 요약과 원문 링크를 편다"""
     e = html.escape
-    src = '런지수 정리' if x['kind'] == 'brief' else x['source']
+    own = x['kind'] in ('brief', 'column')
+    src = ('런지수 칼럼' if x['kind'] == 'column' else '런지수 정리') if own else x['source']
     meta = f'<small class="nmeta">{e(src)} | {e(x["date"].replace("-", "."))}</small>'
     text = e(' '.join([x['title'], x.get('orig', ''), src, x['tag'], x.get('sum', x.get('dek', ''))]))
-    head = f'{news_thumb(x)}<span class="nbody"><b class="ntitle"><em class="nbadge{"" if x["kind"] == "brief" else " ai"}">{"런지수 정리" if x["kind"] == "brief" else "요약"}</em> {e(x["title"])}</b>'
-    if x['kind'] == 'brief':
-        return f'<li class="nitem" data-tag="{e(x["tag"])}" data-text="{text}"><a class="ncard" href="#news/{x["id"]}">{head}<span class="norig">{e(x["dek"])}</span>{meta}</span></a></li>'
+    head = f'{news_thumb(x)}<span class="nbody"><b class="ntitle"><em class="nbadge{"" if own else " ai"}">{("칼럼" if x["kind"] == "column" else "런지수 정리") if own else "요약"}</em> {e(x["title"])}</b>'
+    if own:
+        return f'<li class="nitem" data-tag="{e(x["tag"])}" data-text="{text}"><a class="ncard" href="#{"column" if x["kind"] == "column" else "news"}/{x["id"]}">{head}<span class="norig">{e(x["dek"])}</span>{meta}</span></a></li>'
     orig = f'<span class="norig">{e(x["orig"])}</span>' if x.get('orig') else ''
     more = f'<a class="btn ghost small" href="#{x["link"][0]}">{e(x["link"][1])} →</a>' if x.get('link') else ''
     return (f'<li class="nitem" data-tag="{e(x["tag"])}" data-id="{e(x["id"])}" data-text="{text}"><details class="ncard-d"><summary class="ncard">{head}{orig}{meta}</span></summary>'
-            f'<div class="nmore"><p>{e(x["sum"])}</p><p class="nacts"><a class="btn small" href="{e(x["url"])}" target="_blank" rel="noopener">원문 보기 · {e(x["source"])} ↗</a>{more}</p></div></details></li>')
+            f'<div class="nmore"><p>{e(x["sum"])}</p>' + (f'<p class="nnote"><b>런지수 해설</b> {e(x["note"])}</p>' if x.get('note') else '') + f'<p class="nacts"><a class="btn small" href="{e(x["url"])}" target="_blank" rel="noopener">원문 보기 · {e(x["source"])} ↗</a>{more}</p></div></details></li>')
 
 def news_list(items):
     return '<ul class="nlist">' + ''.join(news_item(x) for x in items) + '</ul>'
@@ -684,9 +690,10 @@ def news_index():
     desc = '러너가 알아야 할 마라톤 대회, 기록, 안전, 정책 소식을 런지수가 골라 요약하고 원문 링크를 답니다. 뉴스 검색과 분류별 보기를 지원합니다.'
     lds = []
     if cfg['siteUrl']:
+        lst = [y for y in NEWS['items'] if y.get('url') or y['kind'] == 'brief']
         lds.append({'@context': 'https://schema.org', '@type': 'ItemList', 'name': '마라톤 뉴스', 'itemListElement': [
             {'@type': 'ListItem', 'position': n, 'name': x['title'],
-             'url': (cfg['siteUrl'] + '/news/' + x['id'] + '/') if x['kind'] == 'brief' else x['url']} for n, x in enumerate(NEWS['items'], 1)]})
+             'url': (cfg['siteUrl'] + '/news/' + x['id'] + '/') if x['kind'] == 'brief' else x['url']} for n, x in enumerate(lst, 1)]})
     return {'path': 'news', 'body': body, 'lds': lds, 'title': title, 'desc': desc}
 
 def news_page(x):
@@ -851,6 +858,107 @@ def terms_html():
         out.append(f'  <section class="panel" data-term-group aria-label="{e(T(g["group"]))}">\n    <h2>{e(T(g["group"]))}</h2>\n    <dl class="terms">\n' + '\n'.join(rows) + '\n    </dl>\n  </section>')
     return '\n'.join(out)
 
+# ───────── 도구별 해설(한국어): src/data/guides.json ─────────
+def guide_html(vid):
+    g = GUIDES.get(vid)
+    if not g or L() != 'ko' or not CUR.get('site'):
+        return ''
+    e = html.escape; vid = vid.replace(':', '-')
+    out = [f'  <section class="panel prose guide" aria-labelledby="gd-{vid}">\n    <h2 id="gd-{vid}">{e(g["h"])}</h2>\n'] if g.get('h') else []
+    if g.get('list'):
+        out.append('    <ul class="guide-list">' + ''.join(f'<li><a href="#{v}"><b>{e(t)}</b></a> {e(d)}</li>' for v, t, d in g['list']) + '</ul>\n')
+    out += [f'    <p>{e(x)}</p>\n' for x in g.get('p', [])]
+    if g.get('points'):
+        out.append('    <h3>알아 둘 점</h3>\n    <ul>' + ''.join(f'<li>{e(x)}</li>' for x in g['points']) + '</ul>\n')
+    if g.get('links'):
+        out.append('    <p class="guide-links">' + ''.join(f'<a href="#{v}">{e(t)} →</a>' for v, t in g['links']) + '</p>\n')
+    if g.get('h'):
+        out.append('  </section>\n')
+    if g.get('doc'):
+        out.append(f'  <section class="panel warn" aria-labelledby="gd-{vid}-doc">\n    <h2 id="gd-{vid}-doc">정형외과 전문의 메모</h2>\n    <p>{e(g["doc"])}</p>\n  </section>\n')
+    if g.get('faq'):
+        out.append(f'  <section class="panel faq" aria-labelledby="gd-{vid}-faq">\n    <h2 id="gd-{vid}-faq">자주 묻는 질문</h2>\n'
+                   + ''.join(f'    <details><summary>{e(q)}</summary><p>{e(a)}</p></details>\n' for q, a in g['faq']) + '  </section>\n')
+    return ''.join(out)
+
+def guide_lds(vid):
+    g = GUIDES.get(vid)
+    if not g or not g.get('faq') or L() != 'ko':
+        return []
+    return [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in g['faq']]}]
+
+# ───────── 러너 칼럼(한국어): src/data/columns.json ─────────
+def _sec(t):
+    h, m, x = (int(v) for v in t.split(':')); return h * 3600 + m * 60 + x
+
+def split_chart(splits):
+    W, H, l, r, t, b = 640, 240, 44, 14, 14, 30
+    lo, hi = 270, 420
+    X = lambda km: l + (W - l - r) * km / 42.195
+    Y = lambda sec: t + (H - t - b) * (sec - lo) / (hi - lo)
+    pace = lambda p: int(p.split(':')[0]) * 60 + int(p.split(':')[1])
+    pts, prev = [], 0.0
+    for _lab, km, _tm, pc, _rk in splits:
+        y = Y(pace(pc)); pts += [(X(prev), y), (X(km), y)]; prev = km
+    total = _sec(splits[-1][2]); avg = total / 42.195
+    grid = ''.join(f'<line x1="{l}" x2="{W - r}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" class="g"/><text x="{l - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{v // 60}:{v % 60:02d}</text>' for v in range(270, 421, 30))
+    xt = ''.join(f'<text x="{X(k):.1f}" y="{H - 10}" text-anchor="middle">{k}km</text>' for k in (0, 10, 20, 30, 40))
+    path = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+    a = Y(avg)
+    return (f'<svg class="split-chart" viewBox="0 0 {W} {H}" role="img" aria-label="구간별 km당 페이스 그래프. 위가 빠르고 아래가 느립니다.">'
+            f'{grid}{xt}<line x1="{l}" x2="{W - r}" y1="{a:.1f}" y2="{a:.1f}" class="avg"/>'
+            f'<text x="{W - r}" y="{a - 6:.1f}" text-anchor="end" class="avg-t">전체 평균 {int(avg) // 60}:{int(avg) % 60:02d}</text>'
+            f'<path d="{path}" class="ln"/></svg>')
+
+def column_page(c):
+    e = html.escape
+    rows = ''.join(f'<tr><th scope="row">{e(lab)}</th><td>{e(tm)}</td><td>{e(pc)}</td><td>{rk:,}</td></tr>' for lab, _km, tm, pc, rk in c['splits'])
+    links = ''.join(f'<a href="#{v}">{e(t)} →</a>' for v, t in c['links'])
+    body = f"""<section class="view" data-view="column">
+  <nav class="crumb" aria-label="현재 위치"><a href="#home">{e(brand())}</a> › <a href="#news">마라톤 뉴스</a> › <span>{e(c["short"])}</span></nav>
+  <article class="sci column">
+    <div class="view-head">
+      <p class="kicker">{e(c["kicker"])}</p>
+      <h1>{e(c["title"])}</h1>
+      <p class="byline">{e(c["byline"])} · {e(c["date"].replace("-", "."))}</p>
+    </div>
+    <section class="panel prose sci-body col-body">
+{''.join(f'      <p>{e(x)}</p>{chr(10)}' for x in c["body"])}    </section>
+    <section class="panel" aria-labelledby="col-split-h">
+      <h2 id="col-split-h">구간 기록지</h2>
+      {split_chart(c["splits"])}
+      <div class="table-wrap"><table class="split-table"><thead><tr><th scope="col">지점</th><th scope="col">통과 시각</th><th scope="col">구간 페이스</th><th scope="col">남자부 순위</th></tr></thead><tbody>{rows}</tbody></table></div>
+      <p class="note">{e(c["split_note"])}</p>
+    </section>
+    <section class="panel prose" aria-labelledby="col-an-h">
+      <h2 id="col-an-h">런지수 구간 분석</h2>
+      <ul>{''.join(f'<li>{e(x)}</li>' for x in c["analysis"])}</ul>
+      <p class="guide-links">{links}</p>
+    </section>
+    <section class="panel warn" aria-labelledby="col-wall-h">
+      <h2 id="col-wall-h">사점은 왜 30km 전후에 오나</h2>
+      <p>{e(c["wall"])}</p>
+    </section>
+{picks_html('race', 'col-kit')}    <aside class="ad" data-ad="column-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+    <p class="note">개인의 레이스 기록과 경험을 바탕으로 한 글이며, 훈련과 건강에 관한 내용은 일반 정보로 개인의 진단과 치료를 대신하지 않습니다.</p>
+  </article>
+</section>
+"""
+    path = 'column/' + c['id']
+    lds = []
+    if cfg['siteUrl']:
+        url = cfg['siteUrl'] + '/' + path + '/'
+        lds.append({'@context': 'https://schema.org', '@type': 'Article', 'headline': c['title'], 'description': c['desc'], 'inLanguage': 'ko',
+                    'mainEntityOfPage': url, 'datePublished': c['date'],
+                    'author': {'@type': 'Person', 'name': brand() + ' 운영자', 'jobTitle': '정형외과 전문의', 'url': cfg['siteUrl'] + '/about/'},
+                    'publisher': {'@type': 'Organization', 'name': brand(), 'url': cfg['siteUrl'] + '/'}})
+        lds.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': brand(), 'item': cfg['siteUrl'] + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': '마라톤 뉴스', 'item': cfg['siteUrl'] + '/news/'},
+            {'@type': 'ListItem', 'position': 3, 'name': c['short'], 'item': url}]})
+    return {'path': path, 'body': body, 'lds': lds, 'title': c['title'], 'desc': c['desc']}
+
 def view_lds(vid):
     if vid == 'terms':
         return [{'@context': 'https://schema.org', '@type': 'DefinedTermSet', 'name': T('러닝 용어 사전'), 'inLanguage': L(),
@@ -907,7 +1015,7 @@ def injury_page(x, others):
       </ul>
     </section>
   </div>
-  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
+{guide_html('injury:' + x['slug'])}  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
   <aside class="ad" data-ad="injurypage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
   <nav class="next three" aria-label="{e(T('다른 부상'))}">
     {near}<a href="#injury"><b>{e(T('러닝 부상 전체'))}</b><span>{e(T('무릎, 정강이, 발, 허벅지 부상을 한눈에 봅니다.'))}</span><i>{e(T('전체 보기'))} →</i></a>
@@ -922,6 +1030,7 @@ def injury_page(x, others):
             {'@type': 'ListItem', 'position': 1, 'name': brand(), 'item': base},
             {'@type': 'ListItem', 'position': 2, 'name': T('러닝 부상'), 'item': base + 'running-injuries/'},
             {'@type': 'ListItem', 'position': 3, 'name': name, 'item': base + path + '/'}]})
+    lds += guide_lds('injury:' + x['slug'])
     return {'path': path, 'body': body, 'lds': lds, 'title': f'{name}: {T(x["tail"])}',
             'desc': T(x['lead']) + ' ' + T('증상과 원인, 스스로 할 수 있는 대처, 진료가 필요한 신호를 정리했습니다.')}
 
@@ -1116,6 +1225,8 @@ def view_html(vid, flags):
             out = out.replace(PICK_AT[vid], pk + PICK_AT[vid], 1)
         elif out.endswith('</section>\n'):
             out = out[:-len('</section>\n')] + pk + '</section>\n'
+    if vid in GUIDES and flags.get('site') and L() == 'ko' and out.endswith('</section>\n'):
+        out = out[:-len('</section>\n')] + guide_html(vid) + '</section>\n'
     return out
 
 # 메뉴에는 자주 쓰는 화면만 두고, 나머지는 '전체 도구'에 모은다
@@ -1260,7 +1371,7 @@ def build_site():
 
     pages, meta = [], {}
     leftovers = {}
-    def emit(lang, vid, path, title, desc, body=None, lds=(), nav=None, ko_only=False, og=None):
+    def emit(lang, vid, path, title, desc, body=None, lds=(), nav=None, ko_only=False, og=None, noindex=False):
         full = full_path(lang, path)
         root = '../' * (full.count('/') + 1) if full else ''
         lroot = root + META[lang]['prefix']
@@ -1275,12 +1386,14 @@ def build_site():
         if lang == 'ko':
             sroot = lroot + 'running-science/'
             body = re.sub(r'href="#science(?:/([\w-]+))?"', lambda m: f'href="{sroot}{m.group(1) + "/" if m.group(1) else ""}"', body)
+            croot = lroot + 'column/'
+            body = re.sub(r'href="#column/([\w-]+)"', lambda m: f'href="{croot}{m.group(1)}/"', body)
             nroot = lroot + 'news/'
             body = re.sub(r'href="#news(?:/([\w-]+))?"', lambda m: f'href="{nroot}{m.group(1) + "/" if m.group(1) else ""}"', body)
         body = re.sub(r'<aside class="ad" data-ad="([\w-]+)">.*?</aside>\n?', ad_block, body, flags=re.S)
         full_title = title if vid == 'home' else f'{title} | {brand()}'
         sfx = '' if lang == 'ko' else '.' + lang
-        head = []
+        head = ['<meta name="robots" content="noindex,follow">'] if noindex else []
         if cfg['siteUrl']:
             url = page_url(full)
             head += [f'<link rel="canonical" href="{url}">', f'<meta property="og:url" content="{url}">',
@@ -1327,7 +1440,7 @@ def build_site():
                         f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{gid}');</script>")
         if cfg['adsenseClient']:
             head.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={html.escape(cfg["adsenseClient"])}" crossorigin="anonymous"></script>')
-        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
+        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
         langs = ''.join(
             f'<a href="{(root + lpath(lx) + "/") if lpath(lx) else (root or "./")}" hreflang="{lx}" lang="{lx}"'
             f'{" aria-current=" + chr(34) + "true" + chr(34) if lx == lang else ""} title="{META[lx]["label"]}">{META[lx]["short"]}</a>' for lx in LANGS)
@@ -1347,12 +1460,12 @@ def build_site():
         write(os.path.join(site_dir, full, 'index.html'), page)
         pages.append(full)
         stable = re.sub(r'\?v=[0-9a-f]+', '', page)
-        meta[full] = {'h': hashlib.sha1(stable.encode('utf-8')).hexdigest()[:16], 'title': full_title, 'desc': desc, 'lang': lang}
+        meta[full] = {'h': hashlib.sha1(stable.encode('utf-8')).hexdigest()[:16], 'title': full_title, 'desc': desc, 'lang': lang, 'noindex': noindex}
 
     for lang in LANGS:
         CUR['lang'] = lang
         for vid, path, _label, title, desc in VIEWS:
-            emit(lang, vid, path, T(title), T(desc), lds=view_lds(vid))
+            emit(lang, vid, path, T(title), T(desc), lds=list(view_lds(vid)) + guide_lds(vid))
         for dist in GOAL_DISTS:                      # 목표별 쪽: 같은 거리 안에서 앞뒤 목표를 잇는다
             group = [g for g in goals() if g['dist'] == dist]
             for i, g in enumerate(group):
@@ -1365,6 +1478,10 @@ def build_site():
             for x in (y for y in NEWS['items'] if y['kind'] == 'brief'):
                 npg = news_page(x)
                 emit(lang, 'news', npg['path'], npg['title'], npg['desc'], body=npg['body'], lds=npg['lds'], nav='news', ko_only=True)
+        if lang == 'ko':                             # 러너 칼럼(한국어만)
+            for c in COLUMNS['items']:
+                cp = column_page(c)
+                emit(lang, 'column', cp['path'], cp['title'], cp['desc'], body=cp['body'], lds=cp['lds'], nav='news', ko_only=True)
         if lang == 'ko':                             # 러닝 과학 연재(한국어만)
             sp = sci_index()
             emit(lang, 'science', sp['path'], sp['title'], sp['desc'], body=sp['body'], lds=sp['lds'], nav='tools', ko_only=True)
@@ -1374,10 +1491,10 @@ def build_site():
         if lang == 'ko':                             # 지역별·종목별 대회 쪽(한국어만)
             for g in hub_regions():
                 hp = list_page('region', g)
-                emit(lang, 'race-hub', hp['path'], hp['title'], hp['desc'], body=hp['body'], lds=hp['lds'], nav='calendar', ko_only=True)
+                emit(lang, 'race-hub', hp['path'], hp['title'], hp['desc'], body=hp['body'], lds=hp['lds'], nav='calendar', ko_only=True, noindex=True)
             for k, *_x in DIST_HUB:
                 hp = list_page('distance', k)
-                emit(lang, 'race-hub', hp['path'], hp['title'], hp['desc'], body=hp['body'], lds=hp['lds'], nav='calendar', ko_only=True)
+                emit(lang, 'race-hub', hp['path'], hp['title'], hp['desc'], body=hp['body'], lds=hp['lds'], nav='calendar', ko_only=True, noindex=True)
         for i, r in enumerate(majors):               # 주요 대회별 쪽
             rp = race_page(r, [majors[(i + k) % len(majors)] for k in (1, 2, 3)])
             emit(lang, 'race-page', rp['path'], rp['title'], rp['desc'], body=rp['body'], lds=rp['lds'], nav='calendar', og=rp['og'])
@@ -1441,9 +1558,9 @@ def build_site():
         lm = {p: ({'h': meta[p]['h'], 'd': old[p]['d']} if p in old and old[p].get('h') == meta[p]['h'] else {'h': meta[p]['h'], 'd': today}) for p in pages}
         with open(lm_path, 'w', encoding='utf-8') as f:
             json.dump(lm, f, ensure_ascii=False, indent=0, sort_keys=True); f.write('\n')
-        urls = ''.join(f'  <url><loc>{page_url(p)}</loc><lastmod>{lm[p]["d"]}</lastmod></url>\n' for p in pages)
+        urls = ''.join(f'  <url><loc>{page_url(p)}</loc><lastmod>{lm[p]["d"]}</lastmod></url>\n' for p in pages if not meta[p].get('noindex'))
         # 네이버 서치어드바이저에 내는 RSS: 한국어 쪽, 최근 바뀐 순
-        ko = sorted((p for p in pages if meta[p]['lang'] == 'ko'), key=lambda p: (lm[p]['d'], p), reverse=True)[:80]
+        ko = sorted((p for p in pages if meta[p]['lang'] == 'ko' and not meta[p].get('noindex')), key=lambda p: (lm[p]['d'], p), reverse=True)[:80]
         def rfc(d):
             return datetime.datetime.strptime(d, '%Y-%m-%d').strftime('%a, %d %b %Y 09:00:00 +0900')
         items = ''.join(f'  <item><title>{html.escape(meta[p]["title"])}</title><link>{page_url(p)}</link><guid>{page_url(p)}</guid>'
