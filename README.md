@@ -120,3 +120,10 @@
 - 글은 `src/data/news.json`의 `items`에 하나씩 더한다(한국어만): `id`(주소), `date`, `tag`, `title`, `short`, `dek`, `source`(이름·주소), `points`(소제목과 요약), `take`(런지수 덧붙임), `links`(관련 도구·글), `related`(관련 보도).
 - 원문을 옮기지 않고 요약하며, 출연자·기자의 주장은 그 사람의 말로 밝힌다. 원문 링크는 꼭 단다.
 - 쪽은 `news/`와 `news/<id>/`. 한국어 위 메뉴의 '마라톤 뉴스'와 첫 화면 최근 3개에 나온다.
+
+## 검색 제외 설정 (애드센스 재심사용, 2026-12-12)
+
+- `indexTranslations`: `false`면 영어·일본어판 전체가 `noindex`가 되고 사이트맵·hreflang에서 빠진다. 화면 위 KO · EN · JA 전환은 그대로 된다. 번역판에 남은 한글이 없어지면 `true`로 되돌린다.
+- `indexGoalPages`: `false`면 목표별 페이스표 23쪽(`pace-chart/<목표>/`)이 `noindex`가 된다. 목록 쪽 `pace-chart/`는 그대로 검색에 나온다.
+- 코스 설명(`course`)이 없는 대회 쪽은 자동으로 `noindex`. `races.json`에 코스를 넣으면 다시 검색에 나온다.
+- 애드센스 승인 뒤 두 값을 `true`로 바꾸고 다시 빌드하면 원래대로 돌아간다.

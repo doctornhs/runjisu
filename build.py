@@ -28,6 +28,7 @@ cfg = {
     'brand': '런지수', 'brandLatin': 'RUNJISU', 'siteUrl': '', 'contactEmail': '',
     'indexNowKey': '', 'ga4Id': '', 'adsenseClient': '', 'adSlots': {}, 'partnerLinks': {}, 'privacyDate': '2026-11-12', 'adfit': {}, 'termsDate': '2026-11-21',
     'googleVerification': '', 'naverVerification': '',
+    'indexTranslations': True, 'indexGoalPages': True,
 }
 cfg.update(json.loads(read(ROOT, 'site.config.json')))
 cfg['siteUrl'] = cfg['siteUrl'].rstrip('/')
@@ -1410,12 +1411,16 @@ def build_site():
         body = re.sub(r'<aside class="ad" data-ad="([\w-]+)">.*?</aside>\n?', ad_block, body, flags=re.S)
         full_title = title if vid == 'home' else f'{title} | {brand()}'
         sfx = '' if lang == 'ko' else '.' + lang
+        # 검색 제외: 번역이 덜 된 영어·일본어판, 목표별 페이스표 쪽(설정으로 켜고 끈다)
+        if lang != 'ko' and not cfg['indexTranslations']: noindex = True
+        if vid == 'goal' and not cfg['indexGoalPages']: noindex = True
         head = ['<meta name="robots" content="noindex,follow">'] if noindex else []
         if cfg['siteUrl']:
             url = page_url(full)
             head += [f'<link rel="canonical" href="{url}">', f'<meta property="og:url" content="{url}">',
                      f'<meta property="og:image" content="{og or (cfg["siteUrl"] + "/og.png")}">', '<meta name="twitter:card" content="summary_large_image">']
-            head += [f'<link rel="alternate" hreflang="{lx}" href="{page_url(full_path(lx, path))}">' for lx in (('ko',) if ko_only else LANGS)]
+            alt_langs = ('ko',) if ko_only or not cfg['indexTranslations'] else LANGS
+            head += [f'<link rel="alternate" hreflang="{lx}" href="{page_url(full_path(lx, path))}">' for lx in alt_langs]
             head.append(f'<link rel="alternate" hreflang="x-default" href="{page_url(full_path("ko", path))}">')
         head += [
             f'<meta property="og:title" content="{html.escape(full_title)}">',
@@ -1514,7 +1519,8 @@ def build_site():
                 emit(lang, 'race-hub', hp['path'], hp['title'], hp['desc'], body=hp['body'], lds=hp['lds'], nav='calendar', ko_only=True, noindex=True)
         for i, r in enumerate(majors):               # 주요 대회별 쪽
             rp = race_page(r, [majors[(i + k) % len(majors)] for k in (1, 2, 3)])
-            emit(lang, 'race-page', rp['path'], rp['title'], rp['desc'], body=rp['body'], lds=rp['lds'], nav='calendar', og=rp['og'])
+            emit(lang, 'race-page', rp['path'], rp['title'], rp['desc'], body=rp['body'], lds=rp['lds'], nav='calendar', og=rp['og'],
+                 noindex=not r.get('course'))      # 코스 설명이 아직 없는 대회 쪽은 검색 제외
         for i, x in enumerate(INJURIES):             # 부상별 쪽
             ip = injury_page(x, [INJURIES[(i + k) % len(INJURIES)] for k in (1, 2)])
             emit(lang, 'injury-page', ip['path'], ip['title'], ip['desc'], body=ip['body'], lds=ip['lds'], nav='injury')
