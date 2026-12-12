@@ -1084,6 +1084,12 @@
       const tip = $('#wx-tip'), t = Core.runTip({ feels: n ? n.feels : NaN, code: n ? n.code : NaN, pm10: a ? a.pm10 : null, pm25: a ? a.pm25 : null });
       tip.hidden = !t;
       if (t) { tip.textContent = t.text; tip.dataset.level = t.level; }
+      const wr = $('#wx-read');
+      if (wr) {
+        const f = n ? n.feels : NaN, cold = f <= 5, hot = f >= 25;
+        wr.hidden = !(SITE.mode === 'site' && SITE.lang === 'ko' && (cold || hot));
+        if (!wr.hidden) wr.innerHTML = '<a href="/running-science/heat-and-cold/">' + (cold ? '추운 날 달리기, 무엇이 달라질까' : '더운 날 달리기, 무엇이 달라질까') + ' →</a>';
+      }
       if (a) {
         const days = a.d10.slice(0, 5), m25 = {};
         a.d25.forEach(x => { m25[x.date] = x.mean; });
@@ -1098,7 +1104,7 @@
         + (!n && wxErr ? ' · 기온 오류: ' + esc(wxErr) : '') + ' · ' + (n && data.src === 'met' ? SRC_MET : SRC_NOTE);
     }
     function fail() {
-      $('#wx-t').textContent = '–'; $('#wx-sky').textContent = ''; $('#wx-tip').hidden = true; $('#wx-air').innerHTML = '';
+      $('#wx-t').textContent = '–'; $('#wx-sky').textContent = ''; $('#wx-tip').hidden = true; $('#wx-air').innerHTML = ''; if ($('#wx-read')) $('#wx-read').hidden = true;
       $('#wx-facts').innerHTML = '<li>' + (SITE.mode === 'site' ? '날씨를 불러오지 못했습니다. <button type="button" class="linkish" data-wx-retry>다시 불러오기</button>' : '미리보기에서는 날씨를 불러올 수 없습니다. 배포한 사이트에서 표시됩니다.') + '</li>';
       note.innerHTML = (wxErr ? '오류: ' + esc(wxErr) + ' · ' : '') + SRC_NOTE;
       later();
@@ -1215,6 +1221,10 @@
     });
     list.hidden = !shown;
     $('#home-races-none').hidden = !!shown;
+    $$('#home-majors li[data-date]').forEach(li => {
+      const n = daysTo(li.dataset.date), d = $('[data-dday]', li);
+      if (n < 0) li.hidden = true; else if (d) d.textContent = ddayText(n);
+    });
   })();
 
   /* ───────── 러닝 용어: 입력한 말로 거르기 ───────── */

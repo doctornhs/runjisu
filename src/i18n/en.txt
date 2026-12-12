@@ -1335,3 +1335,6 @@
 §a431297 e.g. knee, shin, Seoul, half, heart rate, shoes
 §cb7c442 Site search
 §bf35d90 Find articles, races and calculators
+§2f8d815 Running in the cold: what changes
+§22d99d6 Running in the heat: what changes
+§ff49957 Major races: course notes and goal pace tables

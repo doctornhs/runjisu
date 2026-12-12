@@ -465,6 +465,8 @@
 §3b49654 [shell] 가<span aria-hidden="true">+</span>
 §88fec77 [shell] <b id="ib-h">{{brand:를}} 앱처럼 쓰기</b><span id="ib-text">홈 화면에 추가하면 앱처럼 바로 열리고, 인터넷이 없어도 계산할 수 있습니다.</span>
 §5794299 [shell] 추가
+§d64280c [shell] 검색어
+§a431297 [shell] 예: 무릎, 정강이, 서울, 하프, 심박, 신발
 §2e71e1b [shell] <b>{{brand}}</b> · 정형외과 전문의가 만든 러닝 계산기
 §531a04a [shell] 이 사이트의 글과 계산 도구의 저작권은 {{brand}}에 있으며, 무단 복제와 재배포를 금합니다. 인용할 때는 출처({{sourceName}})를 밝혀 주세요.
 §10fe4f2 [shell] 계산 결과는 일반 정보이며 의학적 진단이나 치료를 대신하지 않습니다.
@@ -474,8 +476,10 @@
 §a7aeb87 [shell] 정형외과 전문의가 만든 러닝 계산기
 §9d8ec3b [shell] {{brand}} 첫 화면
 §7e57750 [shell] 글자 크게 보기
+§cb7c442 [shell] 사이트 검색
 §b80ec21 [shell] 도구
 §94b7dba [shell] 닫기
+§bf35d90 [shell] 글·대회·계산기 찾기
 §479926d [shell] 빠른 이동
 §1401b44 [core.js] 데일리 쿠션화·안정화
 §b98934b [core.js] 트레일화
@@ -508,6 +512,8 @@
 §3930a0e [core.js] 달리기 좋은 날씨입니다. 기록은 대체로 이런 서늘한 날에 잘 나옵니다.
 §aa6eb20 [core.js] 달리기 무난한 날씨입니다.
 §cf7b632 [app.js] 런지수
+§7a090aa [app.js] <h2>이 결과로 읽어 볼 글</h2><nav class="next" aria-label="이 결과로 읽어 볼 글">
+§16bd54b [app.js] </span><i>읽기 →</i></a>
 §346df27 [app.js] 복사했습니다
 §5cb4c42 [app.js] 복사하지 못했습니다
 §a7b95bb [app.js] 달린 거리를 km로 입력해 주세요.
@@ -755,6 +761,8 @@
 §8cd4f83 [app.js] 일출
 §613dcff [app.js] 일몰
 §6aff186 [app.js] <li>기온을 불러오지 못했습니다. <button type="button" class="linkish" data-wx-retry>다시 불러오기</button></li>
+§2f8d815 [app.js] 추운 날 달리기, 무엇이 달라질까
+§22d99d6 [app.js] 더운 날 달리기, 무엇이 달라질까
 §2ffcbcd [app.js] 미세먼지
 §0d47b68 [app.js] 초미세먼지
 §d3683b7 [app.js] <p class="wx-airnow"><i>지금</i>
@@ -773,6 +781,8 @@
 §7635d93 [app.js] 위치를 가져오지 못했습니다
 §0bb5626 [app.js] 개 대회
 §7a6d68f [app.js] · 2026년 개최일 기준
+§86464f7 [app.js] 검색 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.
+§9196b9e [app.js] 찾는 내용이 없습니다. 다른 낱말로 찾아 보세요.
 §0c0c821 [app.js] Safari 아래쪽 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 고르세요. 앱처럼 바로 열리고, 인터넷이 없어도 계산할 수 있습니다.
 §47203c5 [app.js] 지수 10k 55:00
 §29769bc [app.js] 민호 하프 1:58:30
@@ -892,6 +902,7 @@
 §78e6bab [build] {name} 참가 러너
 §629ce84 [build] {name} {year}: 코스, 부상 주의점, 목표 기록별 5km 페이스표
 §f2a2c50 [build] {name} {year} 일정과 접수, 코스 특징, 정형외과 전문의가 짚은 부상 주의점, 목표 기록별 5km 통과 시각을 정리했습니다.
+§ff49957 [build] 주요 대회 코스와 목표 페이스표
 §323005f [build] {brand} 러닝 계산기
 §13a46f9 [views] 홈
 §6eea138 [views] 러닝 페이스 계산기: 마라톤 예상 기록과 훈련 페이스 | {brand}

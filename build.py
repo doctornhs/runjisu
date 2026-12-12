@@ -891,6 +891,27 @@ def rn_slot(vid, body):
     j += len(close)
     return body[:j] + '\n    <div class="panel readnext" data-rn hidden></div>' + body[j:]
 
+# 부상 글과 러닝 과학 글을 서로 잇는 목록(한국어만). 부상 → 이어 읽을 과학 글
+INJ_SCI = {
+    'stress-fracture': ['training-adaptation', 'training-intensities'],
+    'shin-splints': ['training-adaptation', 'running-economy'],
+    'runners-knee': ['running-economy', 'training-adaptation'],
+    'it-band-syndrome': ['training-adaptation', 'running-economy'],
+    'plantar-fasciitis': ['training-adaptation', 'running-economy'],
+    'achilles-tendinopathy': ['training-adaptation', 'running-economy'],
+    'hamstring-strain': ['training-intensities', 'running-economy'],
+    'ankle-sprain': ['training-adaptation'],
+}
+
+def read_panel(keys, title, hid):
+    """정해 둔 글 몇 편을 '읽기 →' 카드로 보여 주는 칸(한국어 쪽에서만 부른다)"""
+    rm = reads_map(); e = html.escape
+    cards = ''.join(f'<a href="{rm[k]["u"]}"><b>{e(rm[k]["t"])}</b><span>{e(rm[k]["d"])}</span><i>읽기 →</i></a>' for k in keys if k in rm)
+    if not cards:
+        return ''
+    return (f'  <section class="panel readnext" aria-labelledby="{hid}">\n    <h2 id="{hid}">{e(title)}</h2>\n'
+            f'    <nav class="next" aria-label="{e(title)}">{cards}</nav>\n  </section>\n')
+
 def sci_by_id(i):
     return next(a for a in SCIENCE['articles'] if a['id'] == i)
 
@@ -990,7 +1011,7 @@ def sci_page(n, a):
       <h2 id="sci-try-h">{e(brand())}에서 해 보기</h2>
       <nav class="sci-tools" aria-label="관련 도구">{tools}</nav>
     </section>
-{author_box(a.get("date", SCIENCE_DATE), a.get("updated"))}    <aside class="ad" data-ad="science-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+{read_panel(['inj:' + k for k, v in INJ_SCI.items() if a['id'] in v][:4], '이 원리와 이어지는 러닝 부상', 'sci-inj-h')}{author_box(a.get("date", SCIENCE_DATE), a.get("updated"))}    <aside class="ad" data-ad="science-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
     <section class="panel sci-refs" aria-labelledby="sci-ref-h">
       <h2 id="sci-ref-h">참고 문헌</h2>
       <ol>{refs}</ol>
@@ -1186,7 +1207,7 @@ def injury_page(x, others):
       </ul>
     </section>
   </div>
-{video_html('injury:' + x['slug'])}{guide_html('injury:' + x['slug'])}{author_box(x.get("date", INJURY_DATE), x.get("updated"))}  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
+{read_panel(['sci:' + k for k in INJ_SCI.get(x['slug'], [])], '왜 생기는지 더 깊이: 러닝 과학', 'ij-sci-h') if L() == 'ko' else ''}{video_html('injury:' + x['slug'])}{guide_html('injury:' + x['slug'])}{author_box(x.get("date", INJURY_DATE), x.get("updated"))}  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
   <aside class="ad" data-ad="injurypage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
   <nav class="next three" aria-label="{e(T('다른 부상'))}">
     {near}<a href="#injury"><b>{e(T('러닝 부상 전체'))}</b><span>{e(T('무릎, 정강이, 발, 허벅지 부상을 한눈에 봅니다.'))}</span><i>{e(T('전체 보기'))} →</i></a>
@@ -1383,7 +1404,7 @@ def race_page(r, others):
     <p class="shop-row">{shop_link('race')}{shop_link('racing')}<a class="btn ghost small" href="#gear">{e(T('유형별로 고르는 법'))} →</a></p>
     {('<p class="note">' + e(T('이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.')) + '</p>') if cfg['partnerLinks'] else ''}
   </section>'''}
-{video_html('race-page:full' if full else 'race-page:half')}  <aside class="ad" data-ad="racepage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+{read_panel(['sci:taper', 'col:incheon-marathon-2026'] if full else ['sci:taper', 'sci:lactate-threshold'], '대회 준비에 읽을 글', 'rp-read-h') if L() == 'ko' else ''}{video_html('race-page:full' if full else 'race-page:half')}  <aside class="ad" data-ad="racepage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
   <nav class="next three" aria-label="{e(T('다른 주요 대회'))}">
     {near}
   </nav>
@@ -1425,10 +1446,31 @@ def race_next():
     fixed = sorted((r for r in fixed if r['date'] >= TODAY), key=lambda r: r['date'])[:40]
     return '\n'.join(f'      <li data-date="{r["date"]}"><span class="dday" data-dday></span><div><b lang="ko">{e(r["name"])}</b><span>{kdate(r["date"])} · {e(r["events"])} · {e(r["place"])}</span></div></li>' for r in fixed)
 
+def race_major():
+    """첫 화면: 코스·페이스표 쪽이 있는 주요 대회 바로가기(가까운 순, 사이트에서만)"""
+    e = html.escape
+    md = TODAY[5:]
+    def key(r):
+        if r.get('date'):
+            return (0, r['date'])
+        if not r.get('last'):
+            return (2, r['id'])
+        d = r['last'][5:]
+        return (1, ('0' if d >= md else '1') + d)
+    rs = sorted((r for r in RACE_DATA['races'] if r.get('course') and (not r.get('date') or r['date'] >= TODAY)), key=key)[:6]
+    if not rs:
+        return ''
+    def when(r):
+        return kdate(r['date'], False) if r.get('date') else T(r['season'])
+    items = ''.join(f'<li{" data-date=" + chr(34) + r["date"] + chr(34) if r.get("date") else ""}><a href="#rp:{r["id"]}"><b>{e(race_name(r))}</b>'
+                    f'<span>{e(when(r))}{"" if not r.get("date") else " · <i data-dday></i>"}</span></a></li>' for r in rs)
+    return (f'    <h3 class="hmaj-h">{e(T("주요 대회 코스와 목표 페이스표"))}</h3>\n'
+            f'    <ul class="hmaj" id="home-majors">{items}</ul>\n')
+
 def hub_html(flags):
     return render(i18n.tr_html(read(SRC, 'views', '_hub.html'), L()), flags).rstrip()
 
-RAW_KEYS = ('home_show', 'shorts_home', 'news_home', 'sci_home', 'sci_hub', 'home_hubs', 'rl_hubs', 'rl_up', 'rl_last', 'rl_regions', 'tabbar', 'langs', 'head_extra', 'styles', 'nav', 'views', 'scripts', 'race_fixed', 'race_tba', 'race_reg_rows', 'goal_tables', 'hub', 'race_next', 'terms_html', 'injury_cards')
+RAW_KEYS = ('home_show', 'shorts_home', 'news_home', 'sci_home', 'sci_hub', 'home_hubs', 'rl_hubs', 'rl_up', 'rl_last', 'rl_regions', 'tabbar', 'langs', 'head_extra', 'styles', 'nav', 'views', 'scripts', 'race_fixed', 'race_tba', 'race_reg_rows', 'goal_tables', 'hub', 'race_next', 'race_major', 'terms_html', 'injury_cards')
 
 def page_vars():
     b = brand()
@@ -1448,7 +1490,7 @@ def view_html(vid, flags):
     extra = None
     if vid == 'calendar': extra = race_blocks(flags.get('site'))
     elif vid == 'goals': extra = {'goal_tables': goal_tables(flags.get('site'))}
-    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': sci_home() if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else '', 'home_show': home_show() if flags.get('site') else '', 'shorts_home': shorts_home() if flags.get('site') else ''}
+    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'race_major': race_major() if flags.get('site') else '', 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': sci_home() if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else '', 'home_show': home_show() if flags.get('site') else '', 'shorts_home': shorts_home() if flags.get('site') else ''}
     elif vid == 'tools': extra = {'hub': hub_html(flags), 'sci_hub': sci_home() if flags.get('site') else ''}
     elif vid == 'terms': extra = {'terms_html': terms_html()}
     elif vid == 'injury': extra = {'injury_cards': injury_cards(flags.get('site'))}
@@ -1592,6 +1634,37 @@ def ad_block(m):
 def full_path(lang, path):
     return (META[lang]['prefix'] + path).rstrip('/')
 
+def page_404():
+    """찾는 쪽이 없을 때: 주소로 짐작한 갈래, 사이트 검색, 자주 찾는 곳(검색 제외)"""
+    b = html.escape(BRAND)
+    css = ('*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#edf0f4;color:#101a2b;font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:32px 18px}'
+           'main{max-width:560px;margin:0 auto}h1{font-size:26px;line-height:1.3;margin:8px 0 6px}a{color:#1f47e6;font-weight:700;text-decoration:none}a:hover{text-decoration:underline}'
+           '.k{font-size:13px;font-weight:700;letter-spacing:.08em;color:#5b6b82}.box{background:#fff;border:1px solid #d3dae5;border-radius:14px;padding:16px;margin:18px 0}'
+           '.guess{font-weight:700}label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}input{width:100%;font:inherit;padding:11px 13px;border:1px solid #b9c3d3;border-radius:10px;background:#f7f9fc;color:inherit}'
+           'ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}#r a{display:block;padding:10px 12px;border-radius:10px;background:#f2f5f9}#r small{display:block;color:#5b6b82;font-weight:400}'
+           '.go{display:flex;flex-wrap:wrap;gap:8px}.go a{padding:8px 12px;border-radius:999px;background:#f2f5f9;font-size:14px}.f{font-size:14px;color:#5b6b82}'
+           '@media (prefers-color-scheme:dark){body{background:#0a111e;color:#e9eef6}a{color:#7d97ff}.box{background:#121b2c;border-color:#26334b}input{background:#0a111e;border-color:#33425e}#r a,.go a{background:#1a2538}.k,#r small,.f{color:#9aa8be}}')
+    go = [('/', '런지수 계산기'), ('/marathon-schedule/', '대회 일정'), ('/pace-chart/', '목표 페이스표'), ('/running-injuries/', '러닝 부상'),
+          ('/running-science/', '러닝 과학'), ('/news/', '마라톤 뉴스'), ('/tools/', '전체 도구')]
+    golinks = ''.join(f'<a href="{u}">{html.escape(t)}</a>' for u, t in go)
+    js = r"""(function(){var G={'running-injuries':['러닝 부상','/running-injuries/'],'running-science':['러닝 과학','/running-science/'],'marathon-schedule':['대회 일정','/marathon-schedule/'],'news':['마라톤 뉴스','/news/'],'column':['마라톤 뉴스','/news/'],'pace-chart':['목표 페이스표','/pace-chart/']};
+var seg=location.pathname.split('/').filter(Boolean),i=(seg[0]==='en'||seg[0]==='ja')?1:0,g=G[seg[i]],el=document.getElementById('g');
+if(g){el.innerHTML='찾던 곳이 여기일 수 있습니다: <a href="'+(i?'/'+seg[0]:'')+g[1]+'">'+g[0]+' 전체 →</a>';el.hidden=false;}
+var q=document.getElementById('q'),r=document.getElementById('r'),data=null,esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+function show(){var w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!w.length||!data){r.innerHTML='';return;}
+var hits=data.map(function(x){var t=x.t.toLowerCase(),d=(x.d||'').toLowerCase(),s=0;for(var j=0;j<w.length;j++){if(t.indexOf(w[j])>=0)s+=3;else if(d.indexOf(w[j])>=0)s+=1;else return null;}return [s,x];}).filter(Boolean).sort(function(a,b){return b[0]-a[0];}).slice(0,8);
+r.innerHTML=hits.length?hits.map(function(h){return '<li><a href="'+esc(h[1].u)+'">'+esc(h[1].t)+'<small>'+esc(h[1].k)+'</small></a></li>';}).join(''):'<li class="f">맞는 페이지가 없습니다. 다른 말로 찾아보세요.</li>';}
+q.addEventListener('input',function(){if(data){show();return;}fetch('/search.json').then(function(x){return x.json();}).then(function(d){data=d;show();}).catch(function(){r.innerHTML='<li class="f">검색을 불러오지 못했습니다.</li>';});});})();"""
+    return ('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            f'<title>페이지를 찾을 수 없습니다 | {b}</title><meta name="robots" content="noindex"><link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><style>{css}</style></head>'
+            f'<body><main><p class="k">404 · {b}</p><h1>코스를 벗어났습니다</h1><p>찾는 페이지가 없거나 주소가 바뀌었습니다.</p>'
+            '<p class="guess" id="g" hidden></p>'
+            '<div class="box"><form role="search" onsubmit="return false"><label for="q">사이트에서 찾기</label>'
+            '<input id="q" type="search" placeholder="예: 무릎, 서울마라톤, 서브4" autocomplete="off"></form><ul id="r" aria-live="polite"></ul></div>'
+            f'<p><b>자주 찾는 곳</b></p><nav class="go" aria-label="자주 찾는 곳">{golinks}</nav>'
+            '<p class="f" lang="en">Page not found. <a href="/en/">Runjisu in English →</a></p><p class="f" lang="ja">ページが見つかりません。<a href="/ja/">日本語版へ →</a></p>'
+            f'</main><script>{js}</script></body></html>\n')
+
 def build_site():
     site_dir = os.path.join(ROOT, 'docs')
     shutil.rmtree(site_dir, ignore_errors=True)
@@ -1696,6 +1769,7 @@ def build_site():
             'nav': nav_html(nav or vid), 'tabbar': tabbar_html(nav or vid), 'langs': langs, 'views': body,
             'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script src="{root}assets/core{sfx}.js?v={ver}" defer></script>\n<script src="{root}assets/app{sfx}.js?v={ver}" defer></script>',
         })
+        page = re.sub(r'href="#rp:([\w-]+)"', lambda m: f'href="{paths["calendar"]}{m.group(1)}/"', page)
         page = re.sub(r'href="#(' + '|'.join(IDS) + r')(\?[^"#]*)?"', lambda m: f'href="{paths[m.group(1)]}{(m.group(2) or "").replace("&", "&amp;")}"', page)
         if lang == 'ko': page = page.replace('href="#news"', f'href="{lroot}news/"')
         if lang != 'ko':
@@ -1847,12 +1921,7 @@ def build_site():
     if cfg['adsenseClient']:
         write(os.path.join(site_dir, 'ads.txt'), f'google.com, {cfg["adsenseClient"].replace("ca-", "")}, DIRECT, f08c47fec0942fa0\n')
     write(os.path.join(site_dir, '.nojekyll'), '')
-    write(os.path.join(site_dir, '404.html'),
-          f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>페이지를 찾을 수 없습니다 | {html.escape(BRAND)}</title>'
-          '<meta name="robots" content="noindex"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#edf0f4;color:#101a2b;font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;padding:24px}'
-          'a{color:#1f47e6;font-weight:700}@media (prefers-color-scheme:dark){body{background:#0a111e;color:#e9eef6}a{color:#7d97ff}}</style></head>'
-          f'<body><main><h1>코스를 벗어났습니다</h1><p>찾는 페이지가 없거나 주소가 바뀌었습니다.</p><p><a href="/">{html.escape(BRAND)} 첫 화면으로 →</a></p>'
-          '<p lang="en">Page not found. <a href="/en/">Runjisu in English →</a></p><p lang="ja">ページが見つかりません。<a href="/ja/">日本語版へ →</a></p></main></body></html>\n')
+    write(os.path.join(site_dir, '404.html'), page_404())
     return pages, ver, leftovers
 
 if __name__ == '__main__':
