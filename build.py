@@ -883,6 +883,36 @@ def sci_index():
             {'@type': 'ListItem', 'position': n, 'url': cfg['siteUrl'] + '/running-science/' + a['id'] + '/', 'name': a['title']} for n, a in enumerate(SCIENCE['articles'], 1)]})
     return {'path': 'running-science', 'body': body, 'lds': lds, 'title': title, 'desc': desc}
 
+# ───────── 글쓴이·날짜(한국어 글): 누가 언제 썼고 언제 고쳤는지 ─────────
+INJURY_DATE = '2026-11-13'
+SCIENCE_DATE = '2026-11-23'
+
+def kdot(d):
+    return d.replace('-', '.')
+
+def byline_top(pub, upd=None):
+    if L() != 'ko':
+        return ''
+    when = f'<time datetime="{pub}">{kdot(pub)}</time>' + (f' · 수정 <time datetime="{upd}">{kdot(upd)}</time>' if upd and upd != pub else '')
+    return f'    <p class="byline">정형외과 전문의 작성 · {when}</p>\n'
+
+def author_box(pub, upd=None):
+    if L() != 'ko':
+        return ''
+    e = html.escape
+    upd_html = f' · 수정 <time datetime="{upd}">{kdot(upd)}</time>' if upd and upd != pub else ''
+    return (f'  <aside class="panel author" aria-label="글쓴이">\n'
+            f'    <span class="author-av" aria-hidden="true">{e(brand()[:1])}</span>\n'
+            f'    <div>\n'
+            f'      <b>{e(brand())} 운영자 · 정형외과 전문의</b>\n'
+            f'      <p>정형외과 진료를 하며 풀코스 대회를 직접 달리는 러너가 쓰고 검토했습니다.</p>\n'
+            f'      <p class="author-d">작성 <time datetime="{pub}">{kdot(pub)}</time>{upd_html} · <a href="#about">누가 쓰나, 계산 근거 →</a></p>\n'
+            f'    </div>\n'
+            f'  </aside>\n')
+
+def author_ld():
+    return {'@type': 'Person', 'name': brand() + ' 운영자', 'jobTitle': '정형외과 전문의', 'url': cfg['siteUrl'] + '/about/'}
+
 def sci_page(n, a):
     e = html.escape
     arts = SCIENCE['articles']
@@ -898,7 +928,7 @@ def sci_page(n, a):
       <p class="kicker">러닝 과학 {n:02d} / {len(arts):02d}</p>
       <h1>{e(a["title"])}</h1>
       <p class="lead">{e(a["lead"])}</p>
-    </div>
+{byline_top(a.get("date", SCIENCE_DATE), a.get("updated"))}    </div>
     <section class="panel prose sci-body">
 {secs}    </section>
 {video_html('science:' + a['id'])}    <section class="panel warn" aria-labelledby="sci-ortho-h">
@@ -909,7 +939,7 @@ def sci_page(n, a):
       <h2 id="sci-try-h">{e(brand())}에서 해 보기</h2>
       <nav class="sci-tools" aria-label="관련 도구">{tools}</nav>
     </section>
-    <aside class="ad" data-ad="science-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+{author_box(a.get("date", SCIENCE_DATE), a.get("updated"))}    <aside class="ad" data-ad="science-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
     <section class="panel sci-refs" aria-labelledby="sci-ref-h">
       <h2 id="sci-ref-h">참고 문헌</h2>
       <ol>{refs}</ol>
@@ -924,8 +954,9 @@ def sci_page(n, a):
     if cfg['siteUrl']:
         url = cfg['siteUrl'] + '/' + path + '/'
         lds.append({'@context': 'https://schema.org', '@type': 'Article', 'headline': a['title'], 'description': a['desc'], 'inLanguage': 'ko',
-                    'mainEntityOfPage': url, 'author': {'@type': 'Organization', 'name': brand(), 'url': cfg['siteUrl'] + '/'},
-                    'publisher': {'@type': 'Organization', 'name': brand(), 'url': cfg['siteUrl'] + '/'}, 'datePublished': '2026-11-23',
+                    'mainEntityOfPage': url, 'author': author_ld(),
+                    'publisher': {'@type': 'Organization', 'name': brand(), 'url': cfg['siteUrl'] + '/'},
+                    'datePublished': a.get('date', SCIENCE_DATE), 'dateModified': a.get('updated') or a.get('date', SCIENCE_DATE),
                     'citation': a['refs']})
         lds.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': brand(), 'item': cfg['siteUrl'] + '/'},
@@ -1029,7 +1060,7 @@ def column_page(c):
       <h2 id="col-wall-h">사점은 왜 30km 전후에 오나</h2>
       <p>{e(c["wall"])}</p>
     </section>
-{picks_html('race', 'col-kit')}    <aside class="ad" data-ad="column-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+{picks_html('race', 'col-kit')}{author_box(c["date"], c.get("updated"))}    <aside class="ad" data-ad="column-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
     <p class="note">개인의 레이스 기록과 경험을 바탕으로 한 글이며, 훈련과 건강에 관한 내용은 일반 정보로 개인의 진단과 치료를 대신하지 않습니다.</p>
   </article>
 </section>
@@ -1039,8 +1070,8 @@ def column_page(c):
     if cfg['siteUrl']:
         url = cfg['siteUrl'] + '/' + path + '/'
         lds.append({'@context': 'https://schema.org', '@type': 'Article', 'headline': c['title'], 'description': c['desc'], 'inLanguage': 'ko',
-                    'mainEntityOfPage': url, 'datePublished': c['date'],
-                    'author': {'@type': 'Person', 'name': brand() + ' 운영자', 'jobTitle': '정형외과 전문의', 'url': cfg['siteUrl'] + '/about/'},
+                    'mainEntityOfPage': url, 'datePublished': c['date'], 'dateModified': c.get('updated') or c['date'],
+                    'author': author_ld(),
                     'publisher': {'@type': 'Organization', 'name': brand(), 'url': cfg['siteUrl'] + '/'}})
         lds.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': brand(), 'item': cfg['siteUrl'] + '/'},
@@ -1074,7 +1105,7 @@ def injury_page(x, others):
     <h1>{e(name)}</h1>
     <p class="inj-where">{e(T('아픈 곳 · {where}', where=T(x['where'])))}{e(alias)}</p>
     <p>{e(T(x["lead"]))}</p>
-  </div>
+{byline_top(x.get("date", INJURY_DATE), x.get("updated"))}  </div>
   <div class="two">
     <section class="panel" aria-labelledby="ij-feel">
       <h2 id="ij-feel">{e(T('이런 느낌이면'))}</h2>
@@ -1104,7 +1135,7 @@ def injury_page(x, others):
       </ul>
     </section>
   </div>
-{video_html('injury:' + x['slug'])}{guide_html('injury:' + x['slug'])}  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
+{video_html('injury:' + x['slug'])}{guide_html('injury:' + x['slug'])}{author_box(x.get("date", INJURY_DATE), x.get("updated"))}  <p class="note">{e(T('이 안내는 일반 정보이며 진단을 대신하지 않습니다. 같은 자리의 통증도 원인이 다를 수 있으니, 증상이 뚜렷하거나 오래가면 진료를 받으세요.'))}</p>
   <aside class="ad" data-ad="injurypage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
   <nav class="next three" aria-label="{e(T('다른 부상'))}">
     {near}<a href="#injury"><b>{e(T('러닝 부상 전체'))}</b><span>{e(T('무릎, 정강이, 발, 허벅지 부상을 한눈에 봅니다.'))}</span><i>{e(T('전체 보기'))} →</i></a>
@@ -1115,6 +1146,12 @@ def injury_page(x, others):
     lds = []
     if cfg['siteUrl']:
         base = cfg['siteUrl'] + '/' + META[L()]['prefix']
+        if L() == 'ko':
+            pub = x.get('date', INJURY_DATE)
+            lds.append({'@context': 'https://schema.org', '@type': 'Article', 'headline': f'{name}: {T(x["tail"])}', 'description': T(x['lead']), 'inLanguage': 'ko',
+                        'mainEntityOfPage': base + path + '/', 'author': author_ld(),
+                        'publisher': {'@type': 'Organization', 'name': brand(), 'url': cfg['siteUrl'] + '/'},
+                        'datePublished': pub, 'dateModified': x.get('updated') or pub})
         lds.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': brand(), 'item': base},
             {'@type': 'ListItem', 'position': 2, 'name': T('러닝 부상'), 'item': base + 'running-injuries/'},

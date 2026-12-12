@@ -683,6 +683,12 @@ summary.ncard::marker{content:''}
 .nnote{background:var(--paper);border-radius:12px;padding:10px 12px;line-height:1.7}
 .nnote b{color:var(--accent);margin-right:6px}
 .byline{font-size:14px;color:var(--ink-2);margin:6px 0 0}
+.author{display:flex;gap:14px;align-items:flex-start}
+.author-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#6d4bff);color:#fff;font-family:var(--font-head);font-size:20px}
+.author b{display:block;font-size:15px}
+.author p{margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.author .author-d{font-size:13px}
+.author a{font-weight:600}
 .col-body p{font-size:17px;line-height:1.9}
 .split-chart{width:100%;height:auto;display:block;margin:6px 0 12px}
 .split-chart text{font-size:12px;fill:var(--ink-2)}
