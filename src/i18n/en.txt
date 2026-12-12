@@ -1306,3 +1306,24 @@
 §3087bb8 Who writes this
 §7552cc3 Everything on {{brand}}, the articles and the calculators, is built and written by an orthopedic surgeon. In clinic they see joint and muscle patients, and outside it they run every morning and race full marathons.
 §8ad034d Injury articles are based on clinical criteria and research, and running science articles on the sources listed below. Every article shows when it was written, and when it was last revised.
+§676f6d8 The 2026 race is over. In 2026, main entry for the half opened on June 25 at 2 PM, with extra entries in September. The 2027 schedule has not been announced yet.
+§94e18c4 A point-to-point course that starts at Gwanghwamun Square, passes Sungnyemun, Euljiro and Jonggak, and turns east at Heunginjimun. It runs through Sinseol-dong, Dapsimni, Janghanpyeong, Gunja Bridge and Konkuk Univ. Station, crosses Jamsil Bridge and finishes at the east gate of Jamsil Sports Complex.
+§bc10c6f The city section is mostly flat. Late in the race, crossing Jamsil Bridge brings a gentle climb and descent.
+§d862fe8 In 2026 the time limit was 2 hours 30 minutes, with water stations every 2.5 km after the 5 km mark. The official site offered the course as a GPX file.
+§0dbcb18 Mid-November mornings are chilly, so you cool down quickly while waiting to start. Wait in a throwaway layer and treat the first 2–3 km as your warm-up.
+§da7162c A point-to-point course that starts at Gwanghwamun Square, follows Sejong-daero and Mapo-daero, crosses the Han River on Mapo Bridge, passes through Yeouido and crosses back on Yanghwa Bridge. It passes Hapjeong and Mapo-gu Office stations and finishes at Peace Plaza in Sangam World Cup Park.
+§1f15f88 You cross the Han River twice, so there are two bridge climbs and descents. The rest is mostly flat city road.
+§b5f7e47 In 2026 the time limit was 2 hours 30 minutes. The 10K crosses Mapo Bridge and finishes at Yeouido Park.
+§b21bd81 Late April has big swings between morning and midday temperatures. It warms up quickly once the sun is up, so drink a little at every water station, and bring an electrolyte drink if you sweat heavily.
+§ceaed27 Shorten your stride on the bridge climbs, and don't lengthen it to speed up on the way down. That puts the impact on the front of your knees.
+§c586a8d For 2026, entries opened on Dec 29, 2025 (half), Dec 30 (10K) and Dec 31 (5K), and closed on Feb 13, 2026. Entries for 2027 may also open at year end, so check the notices on the official site.
+§f5a24fe A loop that starts and finishes in front of the Bodeok-dong Community Center. It passes Bomun Junction, heads down toward the city, turns at the back of Gyeongju Girls' High School, then returns past Bomun Bridge and around Bomun Lake past the Hanwha Resort, Lahan, Commodore and Hilton hotels.
+§02f3717 The Bomun resort area is rolling terrain around the lake, so some stretches have gentle ups and downs. No official elevation profile has been published.
+§8dfa51d The course passes under three bridges (Guhwang, Gyeongju and Bomun), and since the race is held in early April, most of it is lined with cherry blossoms.
+§a01124e On the cherry-blossom stretches many runners stop suddenly or step aside to take photos. Keeping some distance from the runner ahead lowers the risk of collisions and rolled ankles.
+§483249f On short descents, shorten your stride and land your feet under your body.
+§b229b94 Online entries for 2027 are due to open in January. Last time, entries opened on Jan 5 at 10 AM and the full marathon filled within an hour.
+§2d729b2 Starting from Wolmyeong Stadium, the course passes through downtown Gunsan and the modern-heritage streets near the inner harbor, then crosses the Geumgang Estuary Bank and follows Geumgang Lake toward Napo before turning back. On the return it passes Gunsan City Hall and finishes in the stadium (based on last year's course).
+§976e23d The riverside stretch along Geumgang Lake in the second half is open, so wind can be a factor. Being an early-April race, part of the course is lined with cherry blossoms.
+§3a56f0e The full marathon has a 5-hour time limit, and its field was capped at 1,800 in 2026.
+§a511a49 When there is a headwind along the river, keep your effort steady instead of pushing to hold pace. Tucking in behind other runners cuts the wind.
