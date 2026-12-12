@@ -699,7 +699,7 @@ summary.ncard::marker{content:''}
 .yt figcaption{font-size:13.5px}
 
 /* ═════════ 2026-12 첫 화면: 소개 무대, 바로 가기 타일, 러닝 쇼츠 ═════════ */
-html{scroll-padding-top:64px}
+html{scroll-padding-top:112px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
 /* 쇼츠 포스터: 9:16 카드, 분류마다 색이 다르다 */
@@ -727,8 +727,8 @@ html{scroll-padding-top:64px}
 .sp:hover .yt-ic{transform:scale(1.1)}
 .sp.has-img{padding-top:16px;background:#0b0f1a}
 .sp.has-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.sp.has-img::before{background:linear-gradient(180deg,rgba(6,10,22,.15) 30%,rgba(6,10,22,.92) 78%)}
-.sp.has-img .sp-ep{display:none}
+.sp.has-img::before{background:rgba(6,10,22,.12)}
+.sp.has-img .sp-ep,.sp.has-img .sp-cat,.sp.has-img b,.sp.has-img .sp-by{display:none}
 .sp.has-img .yt-ic{top:50%;left:50%;right:auto;width:64px;height:64px;margin:-48px 0 0 -32px;font-size:22px;padding-left:5px}
 @media (max-width:420px){.sp{padding:12px 11px 11px}.sp b{font-size:14px}.sp .yt-ic{width:34px;height:34px;font-size:13px;top:11px;right:11px}}
 
