@@ -1208,15 +1208,32 @@
     });
   })();
 
-  /* ───────── 러닝 쇼츠: 누를 때만 유튜브를 불러온다 ───────── */
+  /* ───────── 러닝 쇼츠: 누를 때만 유튜브를 불러온다. 한 번에 한 편만 재생 ───────── */
+  let ytNow = null;
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.yt-play'); if (!b) return;
+    if (ytNow && ytNow.frame.isConnected) ytNow.frame.replaceWith(ytNow.btn);
     const f = document.createElement('iframe');
     f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) + '?autoplay=1&rel=0&playsinline=1';
     f.title = b.dataset.title || 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
     f.loading = 'lazy'; f.className = 'yt-frame'; b.replaceWith(f);
+    ytNow = { frame: f, btn: b };
     track('video_play', { id: b.dataset.yt });
   });
+  (function initShorts() {
+    const row = $('#shorts-row'); if (!row) return;
+    const chips = $$('[data-scat]', $('.shorts-cats'));
+    chips.forEach(c => c.addEventListener('click', () => {
+      const k = c.dataset.scat;
+      chips.forEach(x => { const on = x === c; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      $$('li', row).forEach(li => { li.hidden = !!k && li.dataset.scat !== k; });
+      row.scrollTo({ left: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      track('shorts_filter', { cat: k || 'all' });
+    }));
+    $$('[data-snav]').forEach(b => b.addEventListener('click', () => {
+      row.scrollBy({ left: Number(b.dataset.snav) * Math.max(240, row.clientWidth * 0.8), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }));
+  })();
 
   /* ───────── 마라톤 뉴스: 검색과 분류 ───────── */
   (function initNews() {

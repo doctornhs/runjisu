@@ -635,6 +635,19 @@ NEWS['items'].sort(key=lambda x: x['date'], reverse=True)
 GUIDES = json.loads(read(SRC, 'data', 'guides.json'))
 VIDEOS = json.loads(read(SRC, 'data', 'videos.json'))
 
+VCAT = dict(VIDEOS['cats'])
+VCAT_ICON = {'science': '🧪', 'injury': '🦴', 'safety': '❤️', 'life': '👟', 'quiz': '🩻'}
+
+def short_card(k, v, lazy_label='러닝 쇼츠'):
+    """쇼츠 한 편: 9:16 포스터 버튼. 누르기 전에는 유튜브를 부르지 않는다"""
+    e = html.escape
+    cat = v.get('cat', 'science')
+    img = f'<img src="/{e(v["poster"])}" alt="" loading="lazy" decoding="async" width="540" height="960">' if v.get('poster') else ''
+    return (f'<button type="button" class="yt-play sp sp-{e(cat)}{" has-img" if img else ""}" data-yt="{e(v["yt"])}" data-title="{e(v["title"])}" aria-label="EP{v.get("ep", "")} {e(v["title"])} 영상 재생">'
+            f'{img}<span class="sp-ep" aria-hidden="true"><small>EP</small>{v.get("ep", "")}</span>'
+            f'<span class="sp-cat">{VCAT_ICON.get(cat, "🏃")} {e(VCAT.get(cat, ""))}</span>'
+            f'<b>{e(v["title"])}</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">{e(lazy_label)} · 1분</small></button>')
+
 def video_html(key):
     """러닝 쇼츠: 누르기 전에는 유튜브를 부르지 않는 카드(한국어 사이트만)"""
     ks = VIDEOS['at'].get(key)
@@ -642,12 +655,72 @@ def video_html(key):
         return ''
     e = html.escape; hid = 'vd-' + re.sub(r'[^\w-]', '-', key)
     cards = ''.join(
-        f'<figure class="yt"><button type="button" class="yt-play" data-yt="{e(v["yt"])}" data-title="{e(v["title"])}" aria-label="{e(v["title"])} 영상 재생">'
-        f'<span class="yt-ic" aria-hidden="true">▶</span><b>{e(v["title"])}</b><small>런지수 러닝 쇼츠</small></button>'
-        f'<figcaption><a href="https://www.youtube.com/shorts/{e(v["yt"])}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></figcaption></figure>'
-        for v in (VIDEOS['videos'][k] for k in ks))
+        f'<figure class="yt">{short_card(k, VIDEOS["videos"][k])}'
+        f'<figcaption><a href="https://www.youtube.com/shorts/{e(VIDEOS["videos"][k]["yt"])}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></figcaption></figure>'
+        for k in ks)
     return (f'  <section class="panel vids" aria-labelledby="{hid}">\n    <h2 id="{hid}">영상으로 보기</h2>\n'
             f'    <div class="yt-row">{cards}</div>\n  </section>\n')
+
+def shorts_home():
+    """첫 화면 러닝 쇼츠: 분류 칩과 가로로 넘기는 포스터 줄, 누르면 창에서 재생(한국어 사이트만)"""
+    if L() != 'ko' or not CUR.get('site'):
+        return ''
+    e = html.escape
+    vs = sorted(VIDEOS['videos'].items(), key=lambda kv: -kv[1].get('ep', 0))
+    have = [c for c, _l in VIDEOS['cats'] if any(v.get('cat') == c for _k, v in vs)]
+    chips = '<button type="button" class="chip on" data-scat="" aria-pressed="true">전체</button>' + ''.join(
+        f'<button type="button" class="chip" data-scat="{c}" aria-pressed="false">{VCAT_ICON.get(c, "")} {e(VCAT[c])}</button>' for c in have)
+    cards = ''.join(f'<li data-scat="{e(v.get("cat", ""))}">{short_card(k, v)}</li>' for k, v in vs)
+    return f"""  <section class="panel shorts" id="shorts" aria-labelledby="shorts-h">
+    <div class="shorts-head">
+      <div>
+        <p class="eyebrow">RUNJISU SHORTS</p>
+        <h2 id="shorts-h">1분 러닝 쇼츠</h2>
+        <p class="note">정형외과 전문의가 러닝 과학과 부상을 1분 안에 풀어 드립니다. 누르면 이 자리에서 바로 재생됩니다.</p>
+      </div>
+      <div class="shorts-nav" aria-hidden="true"><button type="button" class="sn" data-snav="-1" tabindex="-1">‹</button><button type="button" class="sn" data-snav="1" tabindex="-1">›</button></div>
+    </div>
+    <p class="hub-links shorts-cats" role="group" aria-label="쇼츠 분류">{chips}</p>
+    <ul class="shorts-row" id="shorts-row">{cards}</ul>
+    <div class="cta"><span>새 편은 유튜브 채널에 먼저 올라옵니다</span><a href="{e(VIDEOS['channel'])}" target="_blank" rel="noopener">유튜브에서 전체 보기 ↗</a></div>
+  </section>
+"""
+
+def home_show():
+    """첫 화면 맨 위: 소개, 바로 가기 버튼, 숫자 몇 개, 최신 쇼츠 한 편(한국어 사이트만)"""
+    if L() != 'ko' or not CUR.get('site'):
+        return ''
+    e = html.escape
+    fk = VIDEOS.get('featured') or max(VIDEOS['videos'], key=lambda k: VIDEOS['videos'][k].get('ep', 0))
+    fv = VIDEOS['videos'][fk]
+    n_tools = sum(1 for v in VIEWS if v[2] and v[0] not in ('home', 'tools', 'about', 'terms', 'injury', 'gear'))
+    stats = [(f'{n_tools}', '계산 도구'), (f'{len(VIDEOS["videos"])}', '러닝 쇼츠'), (f'{len(SCIENCE["articles"])}', '러닝 과학 글'), (f'{len(INJURIES)}', '부상 가이드')]
+    dl = ''.join(f'<div><dt>{e(l)}</dt><dd class="num">{e(n)}</dd></div>' for n, l in stats)
+    tiles = [('goals', '목표 페이스', '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M18.5 6.5l1.5-1.5"/>'),
+             ('calendar', '대회 일정', '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+             ('plan', '주간 훈련표', '<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>'),
+             ('race', '대회 구간표', '<path d="M5 20V4M5 4h11l-2 3.5 2 3.5H5"/>'),
+             ('injury', '러닝 부상', '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>'),
+             ('heart', '심박 존', '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M6 12h3l1.5-2.5 2 4.5 1.5-2h4"/>'),
+             ('shoes', '신발 교체', '<path d="M3.5 16.5V12l4-1 3 2.5 6 1.5a3.5 3.5 0 0 1 3 3.5v.5h-16z"/><path d="M3.5 18.5h16"/>'),
+             ('news', '마라톤 뉴스', NEWS_ICON)]
+    tl = ''.join(f'<a href="#{v}" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true">{ic}</svg><span>{e(lab)}</span></a>' for v, lab, ic in tiles)
+    return f"""  <section class="show" aria-labelledby="show-h">
+    <div class="show-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="show-copy">
+      <p class="show-eye"><span class="live" aria-hidden="true"></span>정형외과 전문의가 만든 러닝 계산기</p>
+      <p class="show-h" id="show-h">기록은 숫자로,<br><em>몸은 과학으로.</em></p>
+      <p class="show-lead">기록 하나로 훈련 페이스와 예상 기록을 뽑고, 1분 쇼츠로 러닝 과학과 부상을 익힙니다. 가입 없이 무료로 씁니다.</p>
+      <div class="show-cta"><a class="btn big" href="#calc">내 {e(brand())} 계산하기</a><a class="btn ghost big" href="#shorts"><span aria-hidden="true">▶</span> 러닝 쇼츠 보기</a></div>
+      <dl class="show-stats">{dl}</dl>
+    </div>
+    <figure class="show-phone">
+      <div class="phone">{short_card(fk, fv, '새 쇼츠')}</div>
+      <figcaption><span class="new">NEW</span> EP{fv.get('ep', '')} · {e(VCAT.get(fv.get('cat'), ''))}</figcaption>
+    </figure>
+  </section>
+  <nav class="tiles" aria-label="자주 쓰는 도구">{tl}</nav>
+"""
 
 NEWS_TAG = {'칼럼': ('✍️', '#334155', '#8193b2'), '안전': ('❤️', '#d93a54', '#ff8a96'), '대회': ('🏁', '#1f47e6', '#6f8cff'), '기록': ('⏱️', '#087a5c', '#36cfa0'),
             '정책': ('🏛️', '#5b3fd0', '#a38bff'), '이슈': ('📣', '#b85e0c', '#ffb35c'), '엘리트': ('🥇', '#8a6a00', '#f0c541')}
@@ -1210,7 +1283,7 @@ def race_next():
 def hub_html(flags):
     return render(i18n.tr_html(read(SRC, 'views', '_hub.html'), L()), flags).rstrip()
 
-RAW_KEYS = ('news_home', 'sci_home', 'sci_hub', 'home_hubs', 'rl_hubs', 'rl_up', 'rl_last', 'rl_regions', 'tabbar', 'langs', 'head_extra', 'styles', 'nav', 'views', 'scripts', 'race_fixed', 'race_tba', 'race_reg_rows', 'goal_tables', 'hub', 'race_next', 'terms_html', 'injury_cards')
+RAW_KEYS = ('home_show', 'shorts_home', 'news_home', 'sci_home', 'sci_hub', 'home_hubs', 'rl_hubs', 'rl_up', 'rl_last', 'rl_regions', 'tabbar', 'langs', 'head_extra', 'styles', 'nav', 'views', 'scripts', 'race_fixed', 'race_tba', 'race_reg_rows', 'goal_tables', 'hub', 'race_next', 'terms_html', 'injury_cards')
 
 def page_vars():
     b = brand()
@@ -1230,7 +1303,7 @@ def view_html(vid, flags):
     extra = None
     if vid == 'calendar': extra = race_blocks(flags.get('site'))
     elif vid == 'goals': extra = {'goal_tables': goal_tables(flags.get('site'))}
-    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': sci_home() if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else ''}
+    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': sci_home() if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else '', 'home_show': home_show() if flags.get('site') else '', 'shorts_home': shorts_home() if flags.get('site') else ''}
     elif vid == 'tools': extra = {'hub': hub_html(flags), 'sci_hub': sci_home() if flags.get('site') else ''}
     elif vid == 'terms': extra = {'terms_html': terms_html()}
     elif vid == 'injury': extra = {'injury_cards': injury_cards(flags.get('site'))}
@@ -1533,6 +1606,10 @@ def build_site():
     if os.path.isdir(static):
         for name in sorted(os.listdir(static)):
             shutil.copy(os.path.join(static, name), os.path.join(site_dir, name))
+    # src/media/ 는 사이트의 /media/ 로 그대로 옮긴다(쇼츠 포스터 등 직접 둔 그림)
+    media = os.path.join(SRC, 'media')
+    if os.path.isdir(media):
+        shutil.copytree(media, os.path.join(site_dir, 'media'), dirs_exist_ok=True)
 
     # 설치형 웹앱: 언어마다 시작 화면이 다르다
     for lang in LANGS:

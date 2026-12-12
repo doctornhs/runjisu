@@ -1,23 +1,6 @@
 <section class="view" data-view="home">
-  <section class="panel wx" id="wx" aria-labelledby="wx-h">
-    <div class="wx-head">
-      <h2 id="wx-h">오늘 달리기 날씨</h2>
-      <div class="wx-pick">
-        <label class="sr" for="wx-city">지역</label>
-        <select id="wx-city"></select>
-        <button type="button" class="btn ghost small" id="wx-here">내 위치</button>
-      </div>
-    </div>
-    <div class="wx-now" aria-live="polite">
-      <div class="wx-temp"><span class="wx-t" id="wx-t">–</span><span class="wx-sky" id="wx-sky"></span></div>
-      <ul class="wx-facts" id="wx-facts"><li>불러오는 중…</li></ul>
-    </div>
-    <p class="wx-tip" id="wx-tip" hidden></p>
-    <div id="wx-air"></div>
-    <p class="note" id="wx-note"></p>
-  </section>
-
-  <div class="hero">
+{{home_show}}
+  <div class="hero" id="calc">
     <div class="hero-copy">
       <div class="view-head">
         <h1>기록 하나로 아는<br>내 {{brand}}</h1>
@@ -138,6 +121,25 @@
         <div class="lane-sub"><span>400m<b class="lap"></b></span><span>러닝머신<b class="kmh"></b></span><span>한 번에 주간 거리의 5% 이내</span></div>
       </li>
     </ol>
+  </section>
+
+{{shorts_home}}
+  <section class="panel wx" id="wx" aria-labelledby="wx-h">
+    <div class="wx-head">
+      <h2 id="wx-h">오늘 달리기 날씨</h2>
+      <div class="wx-pick">
+        <label class="sr" for="wx-city">지역</label>
+        <select id="wx-city"></select>
+        <button type="button" class="btn ghost small" id="wx-here">내 위치</button>
+      </div>
+    </div>
+    <div class="wx-now" aria-live="polite">
+      <div class="wx-temp"><span class="wx-t" id="wx-t">–</span><span class="wx-sky" id="wx-sky"></span></div>
+      <ul class="wx-facts" id="wx-facts"><li>불러오는 중…</li></ul>
+    </div>
+    <p class="wx-tip" id="wx-tip" hidden></p>
+    <div id="wx-air"></div>
+    <p class="note" id="wx-note"></p>
   </section>
 
   <section class="panel" aria-labelledby="hr-h">

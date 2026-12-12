@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=a394933594">
+<link rel="stylesheet" href="assets/site.css?v=1764b0c5e9">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -65,25 +65,23 @@
 
 <main class="wrap" id="main" tabindex="-1">
 <section class="view" data-view="home">
-  <section class="panel wx" id="wx" aria-labelledby="wx-h">
-    <div class="wx-head">
-      <h2 id="wx-h">오늘 달리기 날씨</h2>
-      <div class="wx-pick">
-        <label class="sr" for="wx-city">지역</label>
-        <select id="wx-city"></select>
-        <button type="button" class="btn ghost small" id="wx-here">내 위치</button>
-      </div>
+  <section class="show" aria-labelledby="show-h">
+    <div class="show-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="show-copy">
+      <p class="show-eye"><span class="live" aria-hidden="true"></span>정형외과 전문의가 만든 러닝 계산기</p>
+      <p class="show-h" id="show-h">기록은 숫자로,<br><em>몸은 과학으로.</em></p>
+      <p class="show-lead">기록 하나로 훈련 페이스와 예상 기록을 뽑고, 1분 쇼츠로 러닝 과학과 부상을 익힙니다. 가입 없이 무료로 씁니다.</p>
+      <div class="show-cta"><a class="btn big" href="#calc">내 런지수 계산하기</a><a class="btn ghost big" href="#shorts"><span aria-hidden="true">▶</span> 러닝 쇼츠 보기</a></div>
+      <dl class="show-stats"><div><dt>계산 도구</dt><dd class="num">11</dd></div><div><dt>러닝 쇼츠</dt><dd class="num">18</dd></div><div><dt>러닝 과학 글</dt><dd class="num">8</dd></div><div><dt>부상 가이드</dt><dd class="num">8</dd></div></dl>
     </div>
-    <div class="wx-now" aria-live="polite">
-      <div class="wx-temp"><span class="wx-t" id="wx-t">–</span><span class="wx-sky" id="wx-sky"></span></div>
-      <ul class="wx-facts" id="wx-facts"><li>불러오는 중…</li></ul>
-    </div>
-    <p class="wx-tip" id="wx-tip" hidden></p>
-    <div id="wx-air"></div>
-    <p class="note" id="wx-note"></p>
+    <figure class="show-phone">
+      <div class="phone"><button type="button" class="yt-play sp sp-quiz has-img" data-yt="mLP1AgTO8z4" data-title="달리면 무릎 바로 아래가 아파요, 이 MRI 정답은?" aria-label="EP18 달리면 무릎 바로 아래가 아파요, 이 MRI 정답은? 영상 재생"><img src="/media/shorts/ep18.jpg" alt="" loading="lazy" decoding="async" width="540" height="960"><span class="sp-ep" aria-hidden="true"><small>EP</small>18</span><span class="sp-cat">🩻 판독 퀴즈</span><b>달리면 무릎 바로 아래가 아파요, 이 MRI 정답은?</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">새 쇼츠 · 1분</small></button></div>
+      <figcaption><span class="new">NEW</span> EP18 · 판독 퀴즈</figcaption>
+    </figure>
   </section>
+  <nav class="tiles" aria-label="자주 쓰는 도구"><a href="pace-chart/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M18.5 6.5l1.5-1.5"/></svg><span>목표 페이스</span></a><a href="marathon-schedule/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>대회 일정</span></a><a href="training-week/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg><span>주간 훈련표</span></a><a href="race-pace/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4M5 4h11l-2 3.5 2 3.5H5"/></svg><span>대회 구간표</span></a><a href="running-injuries/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>러닝 부상</span></a><a href="heart-rate-zones/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M6 12h3l1.5-2.5 2 4.5 1.5-2h4"/></svg><span>심박 존</span></a><a href="shoe-mileage/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5V12l4-1 3 2.5 6 1.5a3.5 3.5 0 0 1 3 3.5v.5h-16z"/><path d="M3.5 18.5h16"/></svg><span>신발 교체</span></a><a href="news/" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="15.5" rx="2"/><path d="M16.5 8.5h2.5a1.5 1.5 0 0 1 1.5 1.5v8a2 2 0 0 1-2 2H6M7 8.5h6M7 12h6M7 15.5h4"/></svg><span>마라톤 뉴스</span></a></nav>
 
-  <div class="hero">
+  <div class="hero" id="calc">
     <div class="hero-copy">
       <div class="view-head">
         <h1>기록 하나로 아는<br>내 런지수</h1>
@@ -204,6 +202,38 @@
         <div class="lane-sub"><span>400m<b class="lap"></b></span><span>러닝머신<b class="kmh"></b></span><span>한 번에 주간 거리의 5% 이내</span></div>
       </li>
     </ol>
+  </section>
+
+  <section class="panel shorts" id="shorts" aria-labelledby="shorts-h">
+    <div class="shorts-head">
+      <div>
+        <p class="eyebrow">RUNJISU SHORTS</p>
+        <h2 id="shorts-h">1분 러닝 쇼츠</h2>
+        <p class="note">정형외과 전문의가 러닝 과학과 부상을 1분 안에 풀어 드립니다. 누르면 이 자리에서 바로 재생됩니다.</p>
+      </div>
+      <div class="shorts-nav" aria-hidden="true"><button type="button" class="sn" data-snav="-1" tabindex="-1">‹</button><button type="button" class="sn" data-snav="1" tabindex="-1">›</button></div>
+    </div>
+    <p class="hub-links shorts-cats" role="group" aria-label="쇼츠 분류"><button type="button" class="chip on" data-scat="" aria-pressed="true">전체</button><button type="button" class="chip" data-scat="science" aria-pressed="false">🧪 러닝 과학</button><button type="button" class="chip" data-scat="injury" aria-pressed="false">🦴 부상</button><button type="button" class="chip" data-scat="safety" aria-pressed="false">❤️ 안전</button><button type="button" class="chip" data-scat="life" aria-pressed="false">👟 러닝 생활</button><button type="button" class="chip" data-scat="quiz" aria-pressed="false">🩻 판독 퀴즈</button></p>
+    <ul class="shorts-row" id="shorts-row"><li data-scat="quiz"><button type="button" class="yt-play sp sp-quiz has-img" data-yt="mLP1AgTO8z4" data-title="달리면 무릎 바로 아래가 아파요, 이 MRI 정답은?" aria-label="EP18 달리면 무릎 바로 아래가 아파요, 이 MRI 정답은? 영상 재생"><img src="/media/shorts/ep18.jpg" alt="" loading="lazy" decoding="async" width="540" height="960"><span class="sp-ep" aria-hidden="true"><small>EP</small>18</span><span class="sp-cat">🩻 판독 퀴즈</span><b>달리면 무릎 바로 아래가 아파요, 이 MRI 정답은?</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="life"><button type="button" class="yt-play sp sp-life" data-yt="zGFdP95js8U" data-title="러닝과 추위" aria-label="EP17 러닝과 추위 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>17</span><span class="sp-cat">👟 러닝 생활</span><b>러닝과 추위</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="science"><button type="button" class="yt-play sp sp-science" data-yt="yv0AS4Fyesk" data-title="심박수와 훈련 강도" aria-label="EP16 심박수와 훈련 강도 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>16</span><span class="sp-cat">🧪 러닝 과학</span><b>심박수와 훈련 강도</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="life"><button type="button" class="yt-play sp sp-life" data-yt="6FxRQvI8Wug" data-title="러닝화, 아직 신어도 될까" aria-label="EP15 러닝화, 아직 신어도 될까 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>15</span><span class="sp-cat">👟 러닝 생활</span><b>러닝화, 아직 신어도 될까</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="science"><button type="button" class="yt-play sp sp-science" data-yt="HojL-vdEi2A" data-title="훈련 적응과 회복" aria-label="EP14 훈련 적응과 회복 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>14</span><span class="sp-cat">🧪 러닝 과학</span><b>훈련 적응과 회복</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="science"><button type="button" class="yt-play sp sp-science" data-yt="7Su235gYFEM" data-title="훈련 강도 5단계" aria-label="EP13 훈련 강도 5단계 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>13</span><span class="sp-cat">🧪 러닝 과학</span><b>훈련 강도 5단계</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="science"><button type="button" class="yt-play sp sp-science" data-yt="IGB7H5ISQRg" data-title="러닝 이코노미: 같은 힘으로 더 빠르게" aria-label="EP12 러닝 이코노미: 같은 힘으로 더 빠르게 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>12</span><span class="sp-cat">🧪 러닝 과학</span><b>러닝 이코노미: 같은 힘으로 더 빠르게</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="science"><button type="button" class="yt-play sp sp-science" data-yt="tSrjSioeSrU" data-title="젖산 역치, 짧게 이해하기" aria-label="EP11 젖산 역치, 짧게 이해하기 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>11</span><span class="sp-cat">🧪 러닝 과학</span><b>젖산 역치, 짧게 이해하기</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="science"><button type="button" class="yt-play sp sp-science" data-yt="_9x-v3rnpzM" data-title="VO2max, 짧게 이해하기" aria-label="EP10 VO2max, 짧게 이해하기 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>10</span><span class="sp-cat">🧪 러닝 과학</span><b>VO2max, 짧게 이해하기</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="safety"><button type="button" class="yt-play sp sp-safety" data-yt="d1GCWCGEmGc" data-title="횡문근융해증과 구획증후군" aria-label="EP9 횡문근융해증과 구획증후군 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>9</span><span class="sp-cat">❤️ 안전</span><b>횡문근융해증과 구획증후군</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="safety"><button type="button" class="yt-play sp sp-safety" data-yt="RU5rS5Wdixc" data-title="쓰러진 러너에게 물부터 주면 안 되는 이유" aria-label="EP8 쓰러진 러너에게 물부터 주면 안 되는 이유 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>8</span><span class="sp-cat">❤️ 안전</span><b>쓰러진 러너에게 물부터 주면 안 되는 이유</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="safety"><button type="button" class="yt-play sp sp-safety" data-yt="bmYZctwSVNE" data-title="쓰러진 러너, 15초만 보면 살릴 수 있다" aria-label="EP7 쓰러진 러너, 15초만 보면 살릴 수 있다 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>7</span><span class="sp-cat">❤️ 안전</span><b>쓰러진 러너, 15초만 보면 살릴 수 있다</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="injury"><button type="button" class="yt-play sp sp-injury" data-yt="U0O0EVcCcMw" data-title="앞발 통증" aria-label="EP6 앞발 통증 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>6</span><span class="sp-cat">🦴 부상</span><b>앞발 통증</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="injury"><button type="button" class="yt-play sp sp-injury" data-yt="_eiAPoXZ_s4" data-title="허벅지 뒤 햄스트링, 종아리가 뚝" aria-label="EP5 허벅지 뒤 햄스트링, 종아리가 뚝 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>5</span><span class="sp-cat">🦴 부상</span><b>허벅지 뒤 햄스트링, 종아리가 뚝</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="injury"><button type="button" class="yt-play sp sp-injury" data-yt="oTdLWj7za0o" data-title="발뒤꿈치 통증, 아픈 자리가 답이다" aria-label="EP4 발뒤꿈치 통증, 아픈 자리가 답이다 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>4</span><span class="sp-cat">🦴 부상</span><b>발뒤꿈치 통증, 아픈 자리가 답이다</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="injury"><button type="button" class="yt-play sp sp-injury" data-yt="3wAVtkNIc-0" data-title="정강이 통증: 신스플린트일까 피로골절일까" aria-label="EP3 정강이 통증: 신스플린트일까 피로골절일까 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>3</span><span class="sp-cat">🦴 부상</span><b>정강이 통증: 신스플린트일까 피로골절일까</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="injury"><button type="button" class="yt-play sp sp-injury" data-yt="YJL3zUx8RUY" data-title="러너 무릎 통증, 아픈 위치로 보는 원인" aria-label="EP2 러너 무릎 통증, 아픈 위치로 보는 원인 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>2</span><span class="sp-cat">🦴 부상</span><b>러너 무릎 통증, 아픈 위치로 보는 원인</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li><li data-scat="science"><button type="button" class="yt-play sp sp-science" data-yt="dDaw4BB3hto" data-title="30km의 벽은 왜 올까" aria-label="EP1 30km의 벽은 왜 올까 영상 재생"><span class="sp-ep" aria-hidden="true"><small>EP</small>1</span><span class="sp-cat">🧪 러닝 과학</span><b>30km의 벽은 왜 올까</b><span class="yt-ic" aria-hidden="true">▶</span><small class="sp-by">러닝 쇼츠 · 1분</small></button></li></ul>
+    <div class="cta"><span>새 편은 유튜브 채널에 먼저 올라옵니다</span><a href="https://www.youtube.com/@jordanam180/shorts" target="_blank" rel="noopener">유튜브에서 전체 보기 ↗</a></div>
+  </section>
+
+  <section class="panel wx" id="wx" aria-labelledby="wx-h">
+    <div class="wx-head">
+      <h2 id="wx-h">오늘 달리기 날씨</h2>
+      <div class="wx-pick">
+        <label class="sr" for="wx-city">지역</label>
+        <select id="wx-city"></select>
+        <button type="button" class="btn ghost small" id="wx-here">내 위치</button>
+      </div>
+    </div>
+    <div class="wx-now" aria-live="polite">
+      <div class="wx-temp"><span class="wx-t" id="wx-t">–</span><span class="wx-sky" id="wx-sky"></span></div>
+      <ul class="wx-facts" id="wx-facts"><li>불러오는 중…</li></ul>
+    </div>
+    <p class="wx-tip" id="wx-tip" hidden></p>
+    <div id="wx-air"></div>
+    <p class="note" id="wx-note"></p>
   </section>
 
   <section class="panel" aria-labelledby="hr-h">
@@ -349,7 +379,7 @@
     <a href="tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>전체</span></a>
 </nav>
 <script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"./","race":"race-pace/","goals":"pace-chart/","calendar":"marathon-schedule/","plan":"training-week/","log":"log/","spike":"long-run-check/","shoes":"shoe-mileage/","heart":"heart-rate-zones/","pace":"pace-converter/","fitage":"fitness-age/","crew":"crew-pace-groups/","injury":"running-injuries/","terms":"running-terms/","gear":"gear/","tools":"tools/","about":"about/","privacy":"privacy/","tos":"terms-of-use/"},"pwa":true,"sw":"sw.js"};</script>
-<script src="assets/core.js?v=a394933594" defer></script>
-<script src="assets/app.js?v=a394933594" defer></script>
+<script src="assets/core.js?v=1764b0c5e9" defer></script>
+<script src="assets/app.js?v=1764b0c5e9" defer></script>
 </body>
 </html>
