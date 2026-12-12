@@ -319,7 +319,10 @@ tr.mid td{border-top:2px solid var(--ink-2)}
 .cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:14px 16px;border-radius:12px;background:var(--paper);font-size:15px}
 .cta a{font-weight:700;white-space:nowrap}
 .ad{display:grid;place-items:center;min-height:96px;border:1.5px dashed var(--line);border-radius:14px;color:var(--ink-2);font-size:13px;font-weight:600;text-align:center;padding:12px}
-.ad-live{min-height:96px}
+.ad-live{margin:18px 0}
+/* 애드센스가 광고를 채우지 못한 자리(심사 중·미승인·재고 없음)는 빈칸 없이 접는다 */
+.ad-live ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad-live:has(ins.adsbygoogle[data-ad-status="unfilled"]){display:none}
 .formula{overflow-x:auto;background:var(--paper);border-radius:10px;padding:14px;font:500 14px/1.9 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
 .refs{display:grid;gap:10px;font-size:14px;color:var(--ink-2);max-width:46em}
 .refs b{color:var(--ink)}

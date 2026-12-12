@@ -50,7 +50,8 @@
   "contactEmail": "",             // 바닥글과 개인정보처리방침에 표시
   "ga4Id": "",                    // G-XXXXXXX. 넣으면 방문 통계 코드와 방침 문구가 들어갑니다
   "adsenseClient": "",            // ca-pub-XXXXXXXX. 넣으면 애드센스 코드와 ads.txt가 만들어집니다
-  "adSlots": {},                  // 광고 단위: { "home-1": "1234567890", "race-1": "...", ... }
+  "adSlots": {},                  // 자리별 광고 단위: { "home-1": "1234567890", "gear-1": "" } (빈 문자열은 그 자리만 끔)
+  "adSlotDefault": "",            // 광고 단위 번호 하나. 넣으면 adSlots 에 없는 모든 자리에 같은 단위가 들어갑니다
   "partnerLinks": {},             // 쿠팡파트너스: { "cushion": "https://link.coupang.com/...", ... }
   "googleVerification": "",
   "naverVerification": "",
@@ -58,7 +59,9 @@
 }
 ```
 
-- 광고 자리 이름: `home-1`, `calendar-1`, `race-1`, `plan-1`, `spike-1`, `shoes-1`, `fitage-1`, `gear-1`. 광고 단위 번호를 넣지 않은 자리는 배포본에서 아예 빠집니다.
+- 광고 자리 이름: 계산기 화면 `home-1`, `calendar-1`, `race-1`, `plan-1`, `spike-1`, `shoes-1`, `fitage-1`, `gear-1`, `crew-1`, 글 화면 `column-1`, `science-0`(목록)·`science-1`(글), `news-0`·`news-1`, `injurypage-1`, `racepage-1`, `racehub-1`, `goalpage-1`. 한 쪽에 광고 자리는 하나입니다.
+- 광고 단위 번호가 없는 자리는 배포본에서 아예 빠집니다. 번호가 있어도 애드센스가 광고를 채우지 못하면(`data-ad-status="unfilled"`) 자리가 접혀 빈칸이 남지 않습니다.
+- **승인 뒤 켜는 법**: 애드센스 → 광고 → 광고 단위 기준 → 디스플레이 광고(반응형)를 하나 만들고, 코드의 `data-ad-slot` 숫자를 `adSlotDefault`에 넣고 다시 빌드해 푸시합니다. 자동 광고는 애드센스 화면에서 따로 켜고 끕니다(머리 코드는 이미 들어 있습니다).
 - 제휴 링크 이름: `cushion`, `stability`, `racing`, `watch`, `roller`, `race`. 하나라도 넣으면 장비 가이드와 바닥글에 쿠팡 파트너스 대가 문구가 나타납니다.
 - 실제 JSON 파일에는 `//` 설명을 넣을 수 없습니다.
 

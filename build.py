@@ -26,7 +26,7 @@ def write(path, text):
 
 cfg = {
     'brand': '런지수', 'brandLatin': 'RUNJISU', 'siteUrl': '', 'contactEmail': '',
-    'indexNowKey': '', 'ga4Id': '', 'adsenseClient': '', 'adSlots': {}, 'partnerLinks': {}, 'privacyDate': '2026-11-12', 'adfit': {}, 'termsDate': '2026-11-21',
+    'indexNowKey': '', 'ga4Id': '', 'adsenseClient': '', 'adSlots': {}, 'adSlotDefault': '', 'partnerLinks': {}, 'privacyDate': '2026-11-12', 'adfit': {}, 'termsDate': '2026-11-21',
     'googleVerification': '', 'naverVerification': '',
     'indexTranslations': True, 'indexGoalPages': True,
 }
@@ -1359,7 +1359,9 @@ def faq_items(about):
     return [(re.sub(r'<[^>]+>', '', q), re.sub(r'<[^>]+>', '', a)) for q, a in re.findall(r'<div><h3>(.*?)</h3><p>(.*?)</p></div>', about, flags=re.S)]
 
 def ad_block(m):
-    slot = cfg['adSlots'].get(m.group(1))
+    # 자리 이름이 adSlots 에 있으면 그 번호(빈 문자열이면 그 자리만 끈다), 없으면 adSlotDefault 하나로 모든 자리를 켠다
+    name = m.group(1)
+    slot = cfg['adSlots'][name] if name in cfg['adSlots'] else cfg.get('adSlotDefault', '')
     fit = cfg.get('adfit') or {}
     if not (cfg['adsenseClient'] and slot):
         if fit.get('mobile') or fit.get('desktop'):     # 카카오 애드핏: 화면 폭에 맞는 단위는 app.js 가 고른다
