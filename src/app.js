@@ -21,6 +21,18 @@
   const checked = name => { const el = $$('input[name="' + name + '"]').find(i => i.checked); return el ? el.value : ''; };
   const check = (name, value) => { $$('input[name="' + name + '"]').forEach(i => { i.checked = i.value === value; }); };
 
+  /* 계산 결과에 맞춰 '이 결과로 읽어 볼 글'을 고른다. 글 목록(SITE.reads)은 한국어 사이트에만 들어온다 */
+  function readNext(keys) {
+    const box = $('[data-rn]'), reads = SITE.reads;
+    if (!box || !reads) return;
+    const list = keys.filter((k, i) => reads[k] && keys.indexOf(k) === i).slice(0, 2);
+    box.hidden = !list.length;
+    box.innerHTML = '<h2>이 결과로 읽어 볼 글</h2><nav class="next" aria-label="이 결과로 읽어 볼 글">' + list.map(k => {
+      const a = reads[k];
+      return `<a href="${esc(a.u)}" data-rn-key="${esc(k)}"><b>${esc(a.t)}</b><span>${esc(a.d)}</span><i>읽기 →</i></a>`;
+    }).join('') + '</nav>';
+  }
+
   /** 이름 뒤 조사 고르기: J('런지수', '는') → 런지수는 */
   const JOSA = { '는': ['는', '은'], '가': ['가', '이'], '를': ['를', '을'], '와': ['와', '과'], '로': ['로', '으로'] };
   function J(word, key) {
@@ -366,6 +378,7 @@
         '예상 기록  ' + pr.map(p => p.label + ' ' + Core.fmtTime(p.minutes)).join(' · '),
         sourceLine(),
       ].join('\n');
+      readNext(r.meters >= 42000 ? ['col:incheon-marathon-2026', 'sci:training-intensities'] : r.meters >= 21000 ? ['sci:training-intensities', 'sci:lactate-threshold'] : ['sci:training-intensities', 'sci:vo2max']);
     }
     let tracked = false;
     function onInput() {
@@ -533,6 +546,8 @@
         return { label, pace: Core.fmtPace(r.pace), cum: Core.fmtTime(r.cum / 60), mid };
       });
       $('#split-rows').innerHTML = rows.map(r => `<tr${r.mid ? ' class="mid"' : ''}><td>${r.label}</td><td class="n">${r.pace}</td><td class="n">${r.cum}</td></tr>`).join('');
+      readNext(st.dist === '42195' ? (g.level ? ['col:incheon-marathon-2026', 'sci:taper'] : ['sci:taper', 'news:finish-line-cardiac-risk'])
+        : st.dist === '21097.5' ? ['sci:lactate-threshold', 'sci:taper'] : st.dist === '10000' ? ['sci:lactate-threshold', 'sci:vo2max'] : ['sci:vo2max', 'sci:lactate-threshold']);
       splitText = [`${NAME[st.dist]} 목표 ${Core.fmtTime(minutes)} · 평균 ${Core.fmtPace(sp.avg)}/km`].concat(rows.map(r => `${r.label}  ${r.cum}  (${r.pace}/km)`), [sourceLine()]).join('\n');
     }
     function save() { store.set('race', st); }
@@ -605,6 +620,8 @@
       if (st.goal !== 'base' && p.quality === 0) notes.push(W < 20 ? '주 20km가 안 되어 강도 훈련 없이 짰습니다. 거리가 쌓이면 다시 짜 보세요.' : '가벼운 날이 너무 짧아져 강도 훈련을 뺐습니다.');
       $('#plan-notes').textContent = notes.join(' ');
       $('#plan-notes').hidden = !notes.length;
+      const PLAN_RN = { base: ['sci:training-adaptation', 'sci:training-intensities'], '10k': ['sci:training-intensities', 'sci:vo2max'], half: ['sci:training-intensities', 'sci:lactate-threshold'], full: ['sci:training-intensities', 'sci:taper'] };
+      readNext((p.overload || p.longCapped ? ['sci:training-adaptation'] : []).concat(PLAN_RN[st.goal] || PLAN_RN['10k']));
       planText = [`한 주 훈련표 · 주 ${km1(p.total)}km · ${BRAND} ${c.idx.toFixed(1)}`].concat(lines, [sourceLine()]).join('\n');
     }
     function onInput() { st.km = $('#pl-km').value.trim(); st.days = checked('pdays') || '4'; st.goal = checked('pgoal') || '10k'; st.example = false; store.set('plan', st); render(); }
@@ -743,6 +760,7 @@
         $('#sp-pill').textContent = SPIKE[r.level].pill;
         $$('#spike-res .scale div').forEach((d, k) => d.classList.toggle('on', k === r.level));
         $('#sp-msg').textContent = SPIKE[r.level].msg(r.pct);
+        readNext(r.level ? ['inj:stress-fracture', 'inj:shin-splints'] : ['sci:training-adaptation', 'inj:stress-fracture']);
         $('#sp-cap').textContent = `이번에 권하는 상한은 ${km1(r.cap)}km입니다. 최근 최장 거리 ${km1(num(sp.long))}km에 10%를 더한 값입니다.`;
       }
       const a = num(sp.last), b = num(sp.week);
@@ -801,6 +819,7 @@
         </li>`;
       }).join('');
       $('#shoe-cta').hidden = isEx || worst < 2;
+      readNext(!isEx && worst >= 2 ? ['inj:plantar-fasciitis', 'inj:shin-splints'] : ['sci:running-economy', 'inj:plantar-fasciitis']);
       const shop = $('#shoe-shop'); if (shop) shop.hidden = isEx || worst < 2;
     }
     $('#shoe-list').addEventListener('click', e => {
@@ -852,6 +871,7 @@
       $('#hr-note').textContent = hr.max !== ''
         ? `직접 잰 최대심박 ${max}회/분으로 계산했습니다.`
         : `최대심박을 ${max}회/분으로 추정했습니다(208 − 0.7 × 나이). 추정값은 사람에 따라 10회 안팎 차이가 납니다. 전력으로 달린 뒤 잰 값이 있으면 그 값을 넣으세요.`;
+      readNext(['sci:heart-rate'].concat(age >= 35 ? ['news:finish-line-cardiac-risk'] : ['sci:training-intensities']));
       $('#hr-rows').innerHTML = Core.hrZones(max).map(o =>
         `<tr><td><span class="z" style="--zc:var(--${o.z.toLowerCase()})">${o.z}</span> ${HR_NAME[o.z]}</td><td>${HR_PCT[o.z]}</td><td class="n">${o.lo}~${o.hi}</td></tr>`).join('');
     }
@@ -869,6 +889,7 @@
       const sec = st.sec;
       if (src !== 'pace') { const s = Math.round(sec); $('#pc-m').value = Math.floor(s / 60); $('#pc-s').value = pad(s % 60); }
       if (src !== 'kmh') $('#pc-kmh').value = (3600 / sec).toFixed(1);
+      readNext(sec > 390 ? ['sci:training-intensities', 'sci:running-economy'] : ['sci:running-economy', 'sci:lactate-threshold']);
       $('#pace-rows').innerHTML = PACE_ROWS.map(r => `<tr><td>${r[0]}</td><td class="n">${Core.fmtTime(sec * r[1] / 60)}</td></tr>`).join('');
     }
     function onInput(src) {
@@ -942,6 +963,7 @@
       }
       if (level) res.dataset.level = level; else delete res.dataset.level;
       pill.textContent = pillText; pill.hidden = !pillText;
+      readNext(level === '2' ? ['sci:vo2max', 'sci:training-intensities'] : level === '0' ? ['sci:vo2max', 'sci:lactate-threshold'] : ['sci:vo2max', 'sci:training-adaptation']);
       $('#ft-vlab').textContent = st.method === 'index' ? BRAND : '추정 VO2max';
       $('#ft-v').textContent = v.toFixed(1);
       $('#ft-pct').textContent = pp ? `${pp.decade}대 ${sex === 'M' ? '남성' : '여성'} ${pctText(pp, lower)}` : '20~79세만 비교';
@@ -1261,6 +1283,44 @@
     });
   })();
 
+  /* ───────── 사이트 검색: 한국어 사이트에서 글·대회·계산기를 제목과 소개로 찾는다 ───────── */
+  (function initSearch() {
+    const tg = $('#srch-tg'), dlg = $('#srch');
+    if (!tg || !dlg || SITE.mode !== 'site' || SITE.lang !== 'ko' || typeof dlg.showModal !== 'function') return;
+    tg.hidden = false;
+    const q = $('#srch-q'), list = $('#srch-list'), note = $('#srch-note'), hint = note.textContent;
+    const flat = s => String(s).toLowerCase().replace(/\s+/g, '');
+    let idx = null, busy = null;
+    function load() {
+      if (idx || busy) return busy;
+      busy = fetch('/search.json').then(r => r.json()).then(j => { idx = j.map(x => Object.assign({ ft: flat(x.t), fd: flat(x.d) }, x)); busy = null; })
+        .catch(() => { busy = null; note.textContent = '검색 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; });
+      return busy;
+    }
+    function run() {
+      const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) { list.innerHTML = ''; note.textContent = hint; return; }
+      if (!idx) { load().then(() => idx && run()); return; }
+      const hits = idx.map(x => {
+        let score = 0;
+        for (const w of words) { const fw = flat(w); if (x.ft.includes(fw)) score += 3; else if (x.fd.includes(fw)) score += 1; else return null; }
+        return { x, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 12);
+      note.textContent = hits.length ? '' : '찾는 내용이 없습니다. 다른 낱말로 찾아 보세요.';
+      list.innerHTML = hits.map(h => `<li><a href="${esc(h.x.u)}"><small>${esc(h.x.k)}</small><b>${esc(h.x.t)}</b><span>${esc(h.x.d)}</span></a></li>`).join('');
+    }
+    function open() { dlg.showModal(); q.focus(); load(); track('search_open', {}); }
+    tg.addEventListener('click', open);
+    $('#srch-x').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    $('#srch-form').addEventListener('submit', e => { e.preventDefault(); run(); const a = $('a', list); if (a) a.focus(); });
+    let t = 0;
+    q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && !dlg.open && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); open(); }
+    });
+  })();
+
   /* ───────── 앱처럼 쓰기: 두 번째 방문부터, 닫으면 30일 동안 안 보인다 ───────── */
   (function initInstallBar() {
     const bar = $('#install-bar'); if (!bar || SITE.mode !== 'site') return;
@@ -1312,6 +1372,7 @@
           <ul>${g.members.map(m => `<li><span>${esc(m.name)}</span><small>${label(m.meters)} ${Core.fmtTime(m.minutes)} · ${m.idx.toFixed(1)}</small></li>`).join('')}</ul>
           ${g.spread > 6 ? '<p class="crew-warn">그룹 안 실력 차가 큰 편입니다. 빠른 사람이 기다려 주거나 그룹 수를 늘려 보세요.</p>' : ''}
         </div>`).join('');
+      readNext(['sci:training-intensities', 'sci:heart-rate']);
       text = ['러닝 크루 그룹런 페이스'].concat(groups.map((g, i) => `그룹 ${i + 1} · 이지 ${Core.fmtPace(g.easy[0])}~${Core.fmtPace(g.easy[1])}/km: ${g.members.map(m => m.name).join(', ')}`), [sourceLine()]).join('\n');
     }
     function save() { st.text = ta.value.trim() === EX.trim() ? '' : ta.value; st.dist = ds.value; st.k = ks.value; store.set('crew', st); render(); }

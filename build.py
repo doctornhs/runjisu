@@ -661,6 +661,15 @@ def video_html(key):
     return (f'  <section class="panel vids" aria-labelledby="{hid}">\n    <h2 id="{hid}">영상으로 보기</h2>\n'
             f'    <div class="yt-row">{cards}</div>\n  </section>\n')
 
+def video_read(k):
+    """쇼츠 한 편에 이어 읽을 글: 그 쇼츠를 띄우는 글 쪽(러닝 과학 → 부상 → 칼럼 → 뉴스 순)"""
+    pre = {'science:': '/running-science/', 'injury:': '/running-injuries/', 'column:': '/column/', 'news:': '/news/'}
+    for kind, root in pre.items():
+        for key, ks in VIDEOS['at'].items():
+            if key.startswith(kind) and k in ks:
+                return root + key[len(kind):] + '/'
+    return ''
+
 def shorts_home():
     """첫 화면 러닝 쇼츠: 분류 칩과 가로로 넘기는 포스터 줄, 누르면 창에서 재생(한국어 사이트만)"""
     if L() != 'ko' or not CUR.get('site'):
@@ -670,7 +679,10 @@ def shorts_home():
     have = [c for c, _l in VIDEOS['cats'] if any(v.get('cat') == c for _k, v in vs)]
     chips = '<button type="button" class="chip on" data-scat="" aria-pressed="true">전체</button>' + ''.join(
         f'<button type="button" class="chip" data-scat="{c}" aria-pressed="false">{VCAT_ICON.get(c, "")} {e(VCAT[c])}</button>' for c in have)
-    cards = ''.join(f'<li data-scat="{e(v.get("cat", ""))}">{short_card(k, v)}</li>' for k, v in vs)
+    def read(k):
+        u = video_read(k)
+        return f'<a class="sp-read" href="{e(u)}">글로 읽기 →</a>' if u else ''
+    cards = ''.join(f'<li data-scat="{e(v.get("cat", ""))}">{short_card(k, v)}{read(k)}</li>' for k, v in vs)
     return f"""  <section class="panel shorts" id="shorts" aria-labelledby="shorts-h">
     <div class="shorts-head">
       <div>
@@ -839,6 +851,45 @@ def news_page(x):
 SCI_FOR = {'home': 'training-intensities', 'goals': 'training-intensities', 'race': 'taper', 'plan': 'training-intensities',
            'spike': 'training-adaptation', 'heart': 'heart-rate', 'fitage': 'vo2max', 'injury': 'training-adaptation',
            'shoes': 'running-economy', 'pace': 'running-economy', 'calendar': 'heat-and-cold', 'crew': 'training-intensities'}
+
+# 계산 결과 바로 밑 '이 결과로 읽어 볼 글' 자리(한국어 사이트). 고르는 규칙은 app.js의 각 계산기에 있다.
+RN_AFTER = {'home': ('class="carry"', '</nav>'), 'race': ('id="race-res"', '</section>'), 'plan': ('id="plan-res"', '</section>'),
+            'spike': ('id="spike-res"', '</section>'), 'fitage': ('id="fit-res"', '</section>'), 'crew': ('aria-labelledby="crew-out-h"', '</section>'),
+            'heart': ('aria-labelledby="hr-tbl-h"', '</section>'), 'pace': ('aria-labelledby="pace-tbl-h"', '</section>'),
+            'shoes': ('aria-labelledby="closet-h"', '</section>')}
+
+def _clip(t, n=72):
+    t = re.sub(r'\s+', ' ', t).strip()
+    return t if len(t) <= n else t[:n].rstrip(' ,.·') + '…'
+
+def reads_map():
+    """계산기 결과 밑에 띄울 글 목록: 키 → 제목·한 줄 소개·주소"""
+    m = {}
+    for a in SCIENCE['articles']:
+        m['sci:' + a['id']] = {'t': a['title'].split(':')[0], 'd': _clip(a['desc']), 'u': '/running-science/' + a['id'] + '/'}
+    for c in COLUMNS['items']:
+        t, _, d = c['title'].partition(':')
+        m['col:' + c['id']] = {'t': t.strip(), 'd': _clip(d or c['desc']), 'u': '/column/' + c['id'] + '/'}
+    for x in NEWS['items']:
+        if x['kind'] == 'brief':
+            m['news:' + x['id']] = {'t': x['title'].split(':')[0], 'd': _clip(x['dek']), 'u': '/news/' + x['id'] + '/'}
+    for x in INJURIES:
+        m['inj:' + x['slug']] = {'t': x['name'], 'd': _clip(x['tail']), 'u': '/running-injuries/' + x['slug'] + '/'}
+    return m
+
+def rn_slot(vid, body):
+    """결과 블록 바로 뒤에 빈 '읽어 볼 글' 자리를 넣는다(채우는 것은 app.js)"""
+    if vid not in RN_AFTER:
+        return body
+    a, close = RN_AFTER[vid]
+    i = body.find(a)
+    if i < 0:
+        return body
+    j = body.find(close, i)
+    if j < 0:
+        return body
+    j += len(close)
+    return body[:j] + '\n    <div class="panel readnext" data-rn hidden></div>' + body[j:]
 
 def sci_by_id(i):
     return next(a for a in SCIENCE['articles'] if a['id'] == i)
@@ -1166,6 +1217,63 @@ RACE_MARKS = {42195: [5, 10, 15, 20, 21.0975, 25, 30, 35, 40, 42.195], 21097.5: 
 def race_name(r):
     return r['name'] if L() == 'ko' else r.get(L(), r['name'])
 
+# 글마다 공유 이미지(1200×630): 카톡·SNS 미리보기에 제목이 보이게
+OG_JOBS = []
+
+def _tw(t):
+    """글자 폭 어림(em): 한글 1, 영문·숫자 0.58, 띄어쓰기 0.3"""
+    return sum(0.3 if c == ' ' else 0.58 if ord(c) < 0x1100 else 1.0 for c in t)
+
+def _wrap(t, em, lines):
+    out, cur = [], ''
+    for w in t.split(' '):
+        nxt = (cur + ' ' + w).strip()
+        if _tw(nxt) <= em or not cur: cur = nxt
+        else: out.append(cur); cur = w
+    out.append(cur)
+    if len(out) > lines:
+        out = out[:lines]; out[-1] = out[-1].rstrip(' ,.') + '…'
+    return out
+
+def card_svg(kicker, title, sub):
+    e = html.escape
+    fs = 92 if _tw(title) <= 11 else 76 if _tw(title) <= 13.5 else 62
+    tl = _wrap(title, 1040 / fs, 2)
+    y = 150 + 34
+    rows = [f'<text x="80" y="150" font-family="Noto Sans CJK KR" font-weight="700" font-size="34" fill="#9fb4ff">{e(kicker)}</text>']
+    for ln in tl:
+        y += fs + 6
+        rows.append(f'<text x="76" y="{y}" font-family="Noto Sans CJK KR" font-weight="900" font-size="{fs}" fill="#ffffff">{e(ln)}</text>')
+    y += 24
+    for ln in _wrap(sub, 1040 / 40, 2):
+        y += 56
+        rows.append(f'<text x="80" y="{y}" font-family="Noto Sans CJK KR" font-weight="500" font-size="40" fill="#d6defa">{e(ln)}</text>')
+    body = '\n  '.join(rows)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1b3d"/><stop offset="1" stop-color="#1f47e6"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  {body}
+  <rect x="0" y="520" width="1200" height="110" fill="#0b1430" fill-opacity="0.55"/>
+  <text x="80" y="585" font-family="Noto Sans CJK KR" font-weight="700" font-size="32" fill="#ffffff">정형외과 전문의가 쓴 러닝 글</text>
+  <text x="1120" y="585" text-anchor="end" font-family="DejaVu Sans Condensed" font-weight="700" font-size="30" fill="#9fb4ff">runjisu.com</text>
+</svg>"""
+
+def article_og(path, kicker, title, sub):
+    """공유 이미지를 만들 목록에 올리고 그 주소를 돌려준다"""
+    OG_JOBS.append((path, kicker, title, sub))
+    return cfg['siteUrl'] + '/' + path + '/og.png' if cfg['siteUrl'] else None
+
+def article_images(site_dir):
+    for path, kicker, title, sub in OG_JOBS:
+        d = os.path.join(site_dir, path); os.makedirs(d, exist_ok=True)
+        svg = os.path.join(OUT, 'og-' + path.replace('/', '_') + '.svg')
+        write(svg, card_svg(kicker, title, sub))
+        try:
+            subprocess.run(['rsvg-convert', '-w', '1200', '-h', '630', svg, '-o', os.path.join(d, 'og.png')], check=True)
+        except (OSError, subprocess.CalledProcessError) as err:
+            print('  글 공유 이미지를 만들지 못했습니다:', err, file=sys.stderr); os.remove(svg); return
+        os.remove(svg)
+
 EVENT_SIZES = (('16x9', 1200, 675), ('4x3', 1200, 900), ('1x1', 1200, 1200))
 
 def event_svg(r, w, h):
@@ -1275,7 +1383,7 @@ def race_page(r, others):
     <p class="shop-row">{shop_link('race')}{shop_link('racing')}<a class="btn ghost small" href="#gear">{e(T('유형별로 고르는 법'))} →</a></p>
     {('<p class="note">' + e(T('이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.')) + '</p>') if cfg['partnerLinks'] else ''}
   </section>'''}
-  <aside class="ad" data-ad="racepage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+{video_html('race-page:full' if full else 'race-page:half')}  <aside class="ad" data-ad="racepage-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
   <nav class="next three" aria-label="{e(T('다른 주요 대회'))}">
     {near}
   </nav>
@@ -1513,6 +1621,8 @@ def build_site():
                     body = body.replace('<aside class="ad"', sci_cta(vid) + '  <aside class="ad"', 1)
                 else:
                     k = body.rfind('</section>'); body = body[:k] + sci_cta(vid) + body[k:]
+        rn = lang == 'ko' and body is not None and vid in RN_AFTER and 'data-rn' not in body
+        if rn: body = rn_slot(vid, body)
         if lang == 'ko':
             sroot = lroot + 'running-science/'
             body = re.sub(r'href="#science(?:/([\w-]+))?"', lambda m: f'href="{sroot}{m.group(1) + "/" if m.group(1) else ""}"', body)
@@ -1579,6 +1689,7 @@ def build_site():
             f'<a href="{(root + lpath(lx) + "/") if lpath(lx) else (root or "./")}" hreflang="{lx}" lang="{lx}"'
             f'{" aria-current=" + chr(34) + "true" + chr(34) if lx == lang else ""} title="{META[lx]["label"]}">{META[lx]["short"]}</a>' for lx in LANGS)
         site = {'mode': 'site', 'lang': lang, 'brand': brand(), 'siteUrl': cfg['siteUrl'], 'partnerLinks': cfg['partnerLinks'], 'paths': paths, 'pwa': True, 'sw': root + 'sw.js'}
+        if rn and 'data-rn' in body: site['reads'] = reads_map()
         page = render(i18n.tr_html(shell, lang), flags, {
             'title': full_title, 'description': desc, 'head_extra': '\n'.join(head),
             'styles': f'<link rel="stylesheet" href="{root}assets/site.css?v={ver}">',
@@ -1594,7 +1705,7 @@ def build_site():
         write(os.path.join(site_dir, full, 'index.html'), page)
         pages.append(full)
         stable = re.sub(r'\?v=[0-9a-f]+', '', page)
-        meta[full] = {'h': hashlib.sha1(stable.encode('utf-8')).hexdigest()[:16], 'title': full_title, 'desc': desc, 'lang': lang, 'noindex': noindex}
+        meta[full] = {'h': hashlib.sha1(stable.encode('utf-8')).hexdigest()[:16], 'title': full_title, 'desc': desc, 'lang': lang, 'noindex': noindex, 'vid': vid}
 
     for lang in LANGS:
         CUR['lang'] = lang
@@ -1611,17 +1722,23 @@ def build_site():
             emit(lang, 'news', npg['path'], npg['title'], npg['desc'], body=npg['body'], lds=npg['lds'], nav='news', ko_only=True)
             for x in (y for y in NEWS['items'] if y['kind'] == 'brief'):
                 npg = news_page(x)
-                emit(lang, 'news', npg['path'], npg['title'], npg['desc'], body=npg['body'], lds=npg['lds'], nav='news', ko_only=True)
+                t, _, sub = x['title'].partition(':')
+                emit(lang, 'news', npg['path'], npg['title'], npg['desc'], body=npg['body'], lds=npg['lds'], nav='news', ko_only=True,
+                     og=article_og(npg['path'], '마라톤 뉴스 · 정리', t.strip(), sub.strip() or x.get('short', '')))
         if lang == 'ko':                             # 러너 칼럼(한국어만)
             for c in COLUMNS['items']:
                 cp = column_page(c)
-                emit(lang, 'column', cp['path'], cp['title'], cp['desc'], body=cp['body'], lds=cp['lds'], nav='news', ko_only=True)
+                t, _, sub = c['title'].partition(':')
+                emit(lang, 'column', cp['path'], cp['title'], cp['desc'], body=cp['body'], lds=cp['lds'], nav='news', ko_only=True,
+                     og=article_og(cp['path'], '러너 칼럼', t.strip(), sub.strip()))
         if lang == 'ko':                             # 러닝 과학 연재(한국어만)
             sp = sci_index()
             emit(lang, 'science', sp['path'], sp['title'], sp['desc'], body=sp['body'], lds=sp['lds'], nav='tools', ko_only=True)
             for n, a in enumerate(SCIENCE['articles'], 1):
                 sp = sci_page(n, a)
-                emit(lang, 'science', sp['path'], sp['title'], sp['desc'], body=sp['body'], lds=sp['lds'], nav='tools', ko_only=True)
+                t, _, sub = a['title'].partition(':')
+                emit(lang, 'science', sp['path'], sp['title'], sp['desc'], body=sp['body'], lds=sp['lds'], nav='tools', ko_only=True,
+                     og=article_og(sp['path'], f'러닝 과학 {n}편', t.strip(), sub.strip()))
         if lang == 'ko':                             # 지역별·종목별 대회 쪽(한국어만)
             for g in hub_regions():
                 hp = list_page('region', g)
@@ -1635,7 +1752,8 @@ def build_site():
                  noindex=not r.get('course'))      # 코스 설명이 아직 없는 대회 쪽은 검색 제외
         for i, x in enumerate(INJURIES):             # 부상별 쪽
             ip = injury_page(x, [INJURIES[(i + k) % len(INJURIES)] for k in (1, 2)])
-            emit(lang, 'injury-page', ip['path'], ip['title'], ip['desc'], body=ip['body'], lds=ip['lds'], nav='injury')
+            emit(lang, 'injury-page', ip['path'], ip['title'], ip['desc'], body=ip['body'], lds=ip['lds'], nav='injury',
+                 og=article_og(ip['path'], '러닝 부상', x['name'], x['tail']) if lang == 'ko' else None)
     CUR['lang'] = 'ko'
 
     # src/static/ 안의 파일은 그대로 사이트 맨 위에 복사한다(검색 엔진 소유 확인 파일 등)
@@ -1684,6 +1802,7 @@ def build_site():
     os.remove(og_svg)
     CUR['lang'] = 'ko'
     event_images(site_dir)
+    article_images(site_dir)
 
     # 검색 엔진과 호스팅
     robots = 'User-agent: *\nAllow: /\n'
@@ -1709,6 +1828,18 @@ def build_site():
               + items + '</channel></rss>\n')
         if cfg.get('indexNowKey'):              # IndexNow(네이버·빙) 소유 확인 파일
             write(os.path.join(site_dir, cfg['indexNowKey'] + '.txt'), cfg['indexNowKey'])
+        # 사이트 검색 목록(한국어): 검색에 공개한 쪽과 대회 쪽. 목표별 페이스표와 지역·거리 목록은 뺀다
+        KIND = (('marathon-schedule/', '대회'), ('running-injuries/', '러닝 부상'), ('running-science/', '러닝 과학'), ('news/', '마라톤 뉴스'), ('column/', '칼럼'))
+        def kind(p):
+            return next((k for pre, k in KIND if p.startswith(pre)), '계산기·안내')
+        sidx = []
+        for p in pages:
+            m = meta[p]
+            if m['lang'] != 'ko' or m['vid'] in ('goal', 'race-hub') or p in ('privacy', 'terms-of-use') or (m['noindex'] and m['vid'] != 'race-page'):
+                continue
+            t = re.sub(r'\s*\|\s*' + re.escape(brand()) + r'$', '', m['title'])
+            sidx.append({'t': t, 'd': _clip(m['desc'], 90), 'u': '/' + (p + '/' if p else ''), 'k': kind(p)})
+        write(os.path.join(site_dir, 'search.json'), json.dumps(sidx, ensure_ascii=False, separators=(',', ':')))
         write(os.path.join(site_dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
         if host and not host.endswith('github.io'):
             write(os.path.join(site_dir, 'CNAME'), host + '\n')

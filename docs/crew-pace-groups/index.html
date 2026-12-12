@@ -35,7 +35,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="../assets/site.css?v=6892729ea8">
+<link rel="stylesheet" href="../assets/site.css?v=f992842b80">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -45,6 +45,7 @@
     <a class="mark" href="../" aria-label="런지수 첫 화면"><b>런지수</b><span>RUNJISU</span></a>
     <span class="top-tag">정형외과 전문의가 만든 러닝 계산기</span>
     <button type="button" class="size-tg" id="size-tg" aria-pressed="false" aria-label="글자 크게 보기" title="글자 크게 보기">가<span aria-hidden="true">+</span></button>
+    <button type="button" class="size-tg srch-tg" id="srch-tg" aria-label="사이트 검색" title="사이트 검색" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
     <nav class="langs" aria-label="Language"><a href="../crew-pace-groups/" hreflang="ko" lang="ko" aria-current="true" title="한국어">KO</a><a href="../en/crew-pace-groups/" hreflang="en" lang="en" title="English">EN</a><a href="../ja/crew-pace-groups/" hreflang="ja" lang="ja" title="日本語">JA</a></nav>
   </div>
 </header>
@@ -90,6 +91,7 @@
       <div class="acts"><button type="button" class="btn" id="crew-copy">단톡방에 붙일 글 복사</button></div>
       <p class="note">그룹 페이스는 그룹에서 가장 느린 사람의 이지 페이스 범위입니다. 대화하며 달리는 날을 위한 페이스이고, 인터벌이나 템포 런은 각자 페이스로 따로 달리세요.</p>
     </section>
+    <div class="panel readnext" data-rn hidden></div>
   </div>
   <div class="cta"><span>내 기록으로 한 주 훈련표가 필요하다면</span><a href="../training-week/">주간 훈련표 →</a></div>
     <div class="cta sci-cta"><span>왜 그럴까: 훈련 강도 다섯 단계</span><a href="../running-science/training-intensities/">러닝 과학 읽기 →</a></div>
@@ -120,6 +122,16 @@
   <button type="button" class="ib-x" id="ib-close" aria-label="닫기">×</button>
 </div>
 
+<dialog class="srch" id="srch" aria-label="사이트 검색">
+  <form class="srch-box" id="srch-form" role="search">
+    <label class="sr" for="srch-q">검색어</label>
+    <input type="search" id="srch-q" placeholder="글·대회·계산기 찾기" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="ib-x" id="srch-x" aria-label="닫기">×</button>
+  </form>
+  <p class="note" id="srch-note">예: 무릎, 정강이, 서울, 하프, 심박, 신발</p>
+  <ul class="srch-list" id="srch-list"></ul>
+</dialog>
+
 <footer>
   <div class="wrap">
     <p><b>런지수</b> · 정형외과 전문의가 만든 러닝 계산기</p>
@@ -138,8 +150,8 @@
     <a href="../running-injuries/" data-nav="injury"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>부상</span></a>
     <a href="../tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>전체</span></a>
 </nav>
-<script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../","race":"../race-pace/","goals":"../pace-chart/","calendar":"../marathon-schedule/","plan":"../training-week/","log":"../log/","spike":"../long-run-check/","shoes":"../shoe-mileage/","heart":"../heart-rate-zones/","pace":"../pace-converter/","fitage":"../fitness-age/","crew":"../crew-pace-groups/","injury":"../running-injuries/","terms":"../running-terms/","gear":"../gear/","tools":"../tools/","about":"../about/","privacy":"../privacy/","tos":"../terms-of-use/"},"pwa":true,"sw":"../sw.js"};</script>
-<script src="../assets/core.js?v=6892729ea8" defer></script>
-<script src="../assets/app.js?v=6892729ea8" defer></script>
+<script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../","race":"../race-pace/","goals":"../pace-chart/","calendar":"../marathon-schedule/","plan":"../training-week/","log":"../log/","spike":"../long-run-check/","shoes":"../shoe-mileage/","heart":"../heart-rate-zones/","pace":"../pace-converter/","fitage":"../fitness-age/","crew":"../crew-pace-groups/","injury":"../running-injuries/","terms":"../running-terms/","gear":"../gear/","tools":"../tools/","about":"../about/","privacy":"../privacy/","tos":"../terms-of-use/"},"pwa":true,"sw":"../sw.js","reads":{"sci:vo2max":{"t":"VO2max","d":"최대산소섭취량(VO2max)이 무엇이고 무엇이 그 한계를 정하는지, 런지수와 어떻게 다른지, 인터벌 훈련이 왜 필요한지 정리했습니…","u":"/running-science/vo2max/"},"sci:lactate-threshold":{"t":"젖산 역치","d":"젖산이 피로 물질이라는 오해, 역치가 무엇이고 왜 10km부터 마라톤까지의 기록을 가장 잘 설명하는지, 템포 런을 어떻게 하는지…","u":"/running-science/lactate-threshold/"},"sci:running-economy":{"t":"러닝 이코노미","d":"VO2max가 비슷해도 기록이 갈리는 이유인 러닝 이코노미, 그리고 빠른 반복 훈련·근력 운동·신발·케이던스가 여기에 어떻게 작용…","u":"/running-science/running-economy/"},"sci:training-intensities":{"t":"훈련 강도 다섯 단계","d":"다니엘스가 훈련 강도를 이지·마라톤·역치·인터벌·반복 다섯 단계로 나눈 이유와 각 단계의 목적, 한 주에 섞는 비율을 정리했습니다…","u":"/running-science/training-intensities/"},"sci:training-adaptation":{"t":"훈련 적응과 회복","d":"훈련 자극이 회복을 거쳐 실력이 되는 원리와, 조직마다 적응 속도가 달라 부상이 생기는 이유를 정형외과 관점에서 정리했습니다.","u":"/running-science/training-adaptation/"},"sci:heart-rate":{"t":"심박수와 훈련 강도","d":"최대 심박수 공식의 한계, 심박수로 강도를 정할 때 알아 둘 것, 페이스와 심박을 함께 쓰는 법을 정리했습니다.","u":"/running-science/heart-rate/"},"sci:heat-and-cold":{"t":"더위와 추위","d":"기온과 습도가 마라톤 기록을 늦추는 이유, 더위 적응과 물 마시기, 추운 날 부상을 줄이는 법을 정리했습니다.","u":"/running-science/heat-and-cold/"},"sci:taper":{"t":"테이퍼링","d":"대회 전 훈련량을 줄이는 테이퍼링의 근거와 방법, 줄이지 말아야 할 것, 대회 직전 먹는 법과 몸 관리를 정리했습니다.","u":"/running-science/taper/"},"col:incheon-marathon-2026":{"t":"1년 만에 다시 선 인천마라톤","d":"사점이 5km 뒤로 밀려나기까지","u":"/column/incheon-marathon-2026/"},"news:finish-line-cardiac-risk":{"t":"마라톤 사고는 왜 결승선 앞에서 많을까","d":"박광식 KBS 의학전문기자와 이종영 한림대성심병원 순환기내과 교수의 대담 영상을 정리했습니다. 결승선 직전 무리한 스퍼트의 위험…","u":"/news/finish-line-cardiac-risk/"},"inj:it-band-syndrome":{"t":"장경인대 증후군","d":"달릴 때 무릎 바깥쪽이 아프다면","u":"/running-injuries/it-band-syndrome/"},"inj:runners-knee":{"t":"슬개대퇴 통증 증후군","d":"계단과 쪼그려 앉기에서 무릎 앞이 아프다면","u":"/running-injuries/runners-knee/"},"inj:shin-splints":{"t":"신스플린트","d":"달릴 때 정강이 안쪽이 아프다면","u":"/running-injuries/shin-splints/"},"inj:stress-fracture":{"t":"피로골절","d":"한 점이 콕 집어 아프고 달릴수록 심해진다면","u":"/running-injuries/stress-fracture/"},"inj:plantar-fasciitis":{"t":"족저근막염","d":"아침 첫걸음에 발뒤꿈치가 아프다면","u":"/running-injuries/plantar-fasciitis/"},"inj:achilles-tendinopathy":{"t":"아킬레스건병증","d":"아침에 아킬레스건이 뻣뻣하고 아프다면","u":"/running-injuries/achilles-tendinopathy/"},"inj:hamstring-strain":{"t":"햄스트링 손상","d":"질주하다 허벅지 뒤가 뜨끔했다면","u":"/running-injuries/hamstring-strain/"},"inj:ankle-sprain":{"t":"발목 염좌","d":"달리다 발목을 접질렸다면","u":"/running-injuries/ankle-sprain/"}}};</script>
+<script src="../assets/core.js?v=f992842b80" defer></script>
+<script src="../assets/app.js?v=f992842b80" defer></script>
 </body>
 </html>

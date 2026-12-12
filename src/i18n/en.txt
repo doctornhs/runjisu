@@ -1327,3 +1327,11 @@
 §976e23d The riverside stretch along Geumgang Lake in the second half is open, so wind can be a factor. Being an early-April race, part of the course is lined with cherry blossoms.
 §3a56f0e The full marathon has a 5-hour time limit, and its field was capped at 1,800 in 2026.
 §a511a49 When there is a headwind along the river, keep your effort steady instead of pushing to hold pace. Tucking in behind other runners cuts the wind.
+§7a090aa <h2>Further reading for this result</h2><nav class="next" aria-label="Further reading for this result">
+§16bd54b </span><i>Read →</i></a>
+§86464f7 Couldn't load the search list. Please try again in a moment.
+§9196b9e Nothing found. Try a different word.
+§d64280c Search terms
+§a431297 e.g. knee, shin, Seoul, half, heart rate, shoes
+§cb7c442 Site search
+§bf35d90 Find articles, races and calculators

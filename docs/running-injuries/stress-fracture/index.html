@@ -8,7 +8,7 @@
 <script>try{if(localStorage.getItem('rj:big')==='true')document.documentElement.classList.add('big')}catch(e){}</script>
 <link rel="canonical" href="https://runjisu.com/running-injuries/stress-fracture/">
 <meta property="og:url" content="https://runjisu.com/running-injuries/stress-fracture/">
-<meta property="og:image" content="https://runjisu.com/og.png">
+<meta property="og:image" content="https://runjisu.com/running-injuries/stress-fracture/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="ko" href="https://runjisu.com/running-injuries/stress-fracture/">
 <link rel="alternate" hreflang="x-default" href="https://runjisu.com/running-injuries/stress-fracture/">
@@ -36,7 +36,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="../../assets/site.css?v=6892729ea8">
+<link rel="stylesheet" href="../../assets/site.css?v=f992842b80">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -46,6 +46,7 @@
     <a class="mark" href="../../" aria-label="런지수 첫 화면"><b>런지수</b><span>RUNJISU</span></a>
     <span class="top-tag">정형외과 전문의가 만든 러닝 계산기</span>
     <button type="button" class="size-tg" id="size-tg" aria-pressed="false" aria-label="글자 크게 보기" title="글자 크게 보기">가<span aria-hidden="true">+</span></button>
+    <button type="button" class="size-tg srch-tg" id="srch-tg" aria-label="사이트 검색" title="사이트 검색" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
     <nav class="langs" aria-label="Language"><a href="../../running-injuries/stress-fracture/" hreflang="ko" lang="ko" aria-current="true" title="한국어">KO</a><a href="../../en/running-injuries/stress-fracture/" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/running-injuries/stress-fracture/" hreflang="ja" lang="ja" title="日本語">JA</a></nav>
   </div>
 </header>
@@ -142,6 +143,16 @@
   <button type="button" class="ib-x" id="ib-close" aria-label="닫기">×</button>
 </div>
 
+<dialog class="srch" id="srch" aria-label="사이트 검색">
+  <form class="srch-box" id="srch-form" role="search">
+    <label class="sr" for="srch-q">검색어</label>
+    <input type="search" id="srch-q" placeholder="글·대회·계산기 찾기" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="ib-x" id="srch-x" aria-label="닫기">×</button>
+  </form>
+  <p class="note" id="srch-note">예: 무릎, 정강이, 서울, 하프, 심박, 신발</p>
+  <ul class="srch-list" id="srch-list"></ul>
+</dialog>
+
 <footer>
   <div class="wrap">
     <p><b>런지수</b> · 정형외과 전문의가 만든 러닝 계산기</p>
@@ -161,7 +172,7 @@
     <a href="../../tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>전체</span></a>
 </nav>
 <script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../../","race":"../../race-pace/","goals":"../../pace-chart/","calendar":"../../marathon-schedule/","plan":"../../training-week/","log":"../../log/","spike":"../../long-run-check/","shoes":"../../shoe-mileage/","heart":"../../heart-rate-zones/","pace":"../../pace-converter/","fitage":"../../fitness-age/","crew":"../../crew-pace-groups/","injury":"../../running-injuries/","terms":"../../running-terms/","gear":"../../gear/","tools":"../../tools/","about":"../../about/","privacy":"../../privacy/","tos":"../../terms-of-use/"},"pwa":true,"sw":"../../sw.js"};</script>
-<script src="../../assets/core.js?v=6892729ea8" defer></script>
-<script src="../../assets/app.js?v=6892729ea8" defer></script>
+<script src="../../assets/core.js?v=f992842b80" defer></script>
+<script src="../../assets/app.js?v=f992842b80" defer></script>
 </body>
 </html>

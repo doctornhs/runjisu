@@ -130,3 +130,7 @@
 - `indexGoalPages`: `false`면 목표별 페이스표 23쪽(`pace-chart/<목표>/`)이 `noindex`가 된다. 목록 쪽 `pace-chart/`는 그대로 검색에 나온다.
 - 코스 설명(`course`)이 없는 대회 쪽은 자동으로 `noindex`. `races.json`에 코스를 넣으면 다시 검색에 나온다.
 - 애드센스 승인 뒤 두 값을 `true`로 바꾸고 다시 빌드하면 원래대로 돌아간다.
+
+## 공유 이미지 글꼴
+
+대회·글 공유 이미지(og.png, event-*.png)는 빌드할 때 rsvg-convert로 그립니다. 한글이 깨끗하게 나오려면 빌드하는 컴퓨터에 Noto Sans CJK 글꼴이 있어야 합니다(우분투: `sudo apt-get install fonts-noto-cjk`). 없으면 다른 글꼴로 대신 그려져 획이 뭉개질 수 있습니다.

@@ -43,6 +43,11 @@
   "science:heat-and-cold": ["cold"],
   "heart": ["intensity", "hr"],
   "plan": ["adapt"],
-  "shoes": ["shoes"]
+  "shoes": ["shoes"],
+  "fitage": ["vo2max"],
+  "pace": ["economy"],
+  "spike": ["adapt", "shin"],
+  "race-page:full": ["wall", "death"],
+  "race-page:half": ["death", "water"]
  }
 }

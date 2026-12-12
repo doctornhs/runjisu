@@ -23,6 +23,7 @@
     <span class="top-tag">정형외과 전문의가 만든 러닝 계산기</span>
     <button type="button" class="size-tg" id="size-tg" aria-pressed="false" aria-label="글자 크게 보기" title="글자 크게 보기">가<span aria-hidden="true">+</span></button>
 <!--if:site-->
+    <button type="button" class="size-tg srch-tg" id="srch-tg" aria-label="사이트 검색" title="사이트 검색" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
     <nav class="langs" aria-label="Language">{{langs}}</nav>
 <!--endif:site-->
   </div>
@@ -44,6 +45,18 @@
   <button type="button" class="btn small" id="ib-add">추가</button>
   <button type="button" class="ib-x" id="ib-close" aria-label="닫기">×</button>
 </div>
+
+<!--if:site-->
+<dialog class="srch" id="srch" aria-label="사이트 검색">
+  <form class="srch-box" id="srch-form" role="search">
+    <label class="sr" for="srch-q">검색어</label>
+    <input type="search" id="srch-q" placeholder="글·대회·계산기 찾기" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="ib-x" id="srch-x" aria-label="닫기">×</button>
+  </form>
+  <p class="note" id="srch-note">예: 무릎, 정강이, 서울, 하프, 심박, 신발</p>
+  <ul class="srch-list" id="srch-list"></ul>
+</dialog>
+<!--endif:site-->
 
 <footer>
   <div class="wrap">
