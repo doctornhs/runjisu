@@ -34,7 +34,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="../../assets/site.css?v=cc9c2d5342">
+<link rel="stylesheet" href="../../assets/site.css?v=9f785f0520">
 </head>
 <body>
 <a class="skip" href="#main">本文へスキップ</a>
@@ -80,6 +80,11 @@
       <div class="field">
         <label for="pc-kmh">トレッドミル速度</label>
         <div class="row"><input type="text" class="short" id="pc-kmh" inputmode="decimal" autocomplete="off" maxlength="5"><span class="unit">km/h</span></div>
+      </div>
+      <div class="field pc-slide">
+        <label class="sr" for="pc-range">速度を調整</label>
+        <div class="pc-dial"><button type="button" class="btn ghost pc-step" data-pc-step="-0.1" aria-label="0.1km/h 遅く">−</button><input type="range" id="pc-range" min="3" max="25" step="0.1"><button type="button" class="btn ghost pc-step" data-pc-step="0.1" aria-label="0.1km/h 速く">+</button></div>
+        <div class="pc-chips" role="group" aria-label="よく使う速度"><button type="button" data-pc-kmh="6">6</button><button type="button" data-pc-kmh="8">8</button><button type="button" data-pc-kmh="10">10</button><button type="button" data-pc-kmh="12">12</button><button type="button" data-pc-kmh="14">14</button><button type="button" data-pc-kmh="16">16</button><span class="unit">km/h</span></div>
       </div>
       <p class="err" id="pace-err" role="alert" hidden></p>
       <p class="note">トレッドミルは風の抵抗がないため、同じ速度でも少し楽に感じます。傾斜を1%にする方法が広く使われています。</p>
@@ -133,7 +138,7 @@
     <a href="../../ja/tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>すべて</span></a>
 </nav>
 <script>window.SITE={"mode":"site","lang":"ja","brand":"ランジス","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../../ja/","race":"../../ja/race-pace/","goals":"../../ja/pace-chart/","calendar":"../../ja/marathon-schedule/","plan":"../../ja/training-week/","log":"../../ja/log/","spike":"../../ja/long-run-check/","shoes":"../../ja/shoe-mileage/","heart":"../../ja/heart-rate-zones/","pace":"../../ja/pace-converter/","fitage":"../../ja/fitness-age/","crew":"../../ja/crew-pace-groups/","injury":"../../ja/running-injuries/","terms":"../../ja/running-terms/","gear":"../../ja/gear/","tools":"../../ja/tools/","about":"../../ja/about/","privacy":"../../ja/privacy/","tos":"../../ja/terms-of-use/"},"pwa":true,"sw":"../../sw.js"};</script>
-<script src="../../assets/core.ja.js?v=cc9c2d5342" defer></script>
-<script src="../../assets/app.ja.js?v=cc9c2d5342" defer></script>
+<script src="../../assets/core.ja.js?v=9f785f0520" defer></script>
+<script src="../../assets/app.ja.js?v=9f785f0520" defer></script>
 </body>
 </html>

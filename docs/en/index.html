@@ -34,7 +34,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="../assets/site.css?v=cc9c2d5342">
+<link rel="stylesheet" href="../assets/site.css?v=9f785f0520">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -200,6 +200,7 @@
       <div class="wx-temp"><span class="wx-t" id="wx-t">–</span><span class="wx-sky" id="wx-sky"></span></div>
       <ul class="wx-facts" id="wx-facts"><li>Loading…</li></ul>
     </div>
+    <p class="wx-score" id="wx-score" hidden></p>
     <p class="wx-tip" id="wx-tip" hidden></p>
     <p class="wx-read" id="wx-read" hidden></p>
     <div id="wx-air"></div>
@@ -209,11 +210,6 @@
   <section class="panel" aria-labelledby="hr-h">
     <h2 id="hr-h">Upcoming races</h2>
     <ul class="hraces" id="home-races">
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">2026 소년소녀 가장 돕기 기부런</b><span>Sat, Dec 12, 2026 · 10K · 5K · Seoul</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">제3회 긍정의힘 마라톤</b><span>Sat, Dec 12, 2026 · Half · 10K · 5K · Seoul</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">2026 ONE MORE RUN</b><span>Sat, Dec 12, 2026 · Half · 10K · 5K · Incheon</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">2026 성남 헤리티지 런</b><span>Sat, Dec 12, 2026 · 10K · 5K · Gyeonggi</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">화성레이스</b><span>Sat, Dec 12, 2026 · 10K · 5K · Gyeonggi</span></div></li>
       <li data-date="2026-12-13"><span class="dday" data-dday></span><div><b lang="ko">제36회 진주마라톤</b><span>Sun, Dec 13, 2026 · Full · Half · 10K · 5K · Gyeongnam</span></div></li>
       <li data-date="2026-12-13"><span class="dday" data-dday></span><div><b lang="ko">제5회 밤섬 마라톤</b><span>Sun, Dec 13, 2026 · Half · 10K · 5K · Seoul</span></div></li>
       <li data-date="2026-12-13"><span class="dday" data-dday></span><div><b lang="ko">2026 시즌마감마라톤대회</b><span>Sun, Dec 13, 2026 · Half · 10K · 5K · Incheon</span></div></li>
@@ -335,7 +331,7 @@
     <a href="../en/tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>All</span></a>
 </nav>
 <script>window.SITE={"mode":"site","lang":"en","brand":"Runjisu","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../en/","race":"../en/race-pace/","goals":"../en/pace-chart/","calendar":"../en/marathon-schedule/","plan":"../en/training-week/","log":"../en/log/","spike":"../en/long-run-check/","shoes":"../en/shoe-mileage/","heart":"../en/heart-rate-zones/","pace":"../en/pace-converter/","fitage":"../en/fitness-age/","crew":"../en/crew-pace-groups/","injury":"../en/running-injuries/","terms":"../en/running-terms/","gear":"../en/gear/","tools":"../en/tools/","about":"../en/about/","privacy":"../en/privacy/","tos":"../en/terms-of-use/"},"pwa":true,"sw":"../sw.js"};</script>
-<script src="../assets/core.en.js?v=cc9c2d5342" defer></script>
-<script src="../assets/app.en.js?v=cc9c2d5342" defer></script>
+<script src="../assets/core.en.js?v=9f785f0520" defer></script>
+<script src="../assets/app.en.js?v=9f785f0520" defer></script>
 </body>
 </html>

@@ -16,6 +16,11 @@
         <label for="pc-kmh">러닝머신 속도</label>
         <div class="row"><input type="text" class="short" id="pc-kmh" inputmode="decimal" autocomplete="off" maxlength="5"><span class="unit">km/h</span></div>
       </div>
+      <div class="field pc-slide">
+        <label class="sr" for="pc-range">속도 조절</label>
+        <div class="pc-dial"><button type="button" class="btn ghost pc-step" data-pc-step="-0.1" aria-label="0.1km/h 느리게">−</button><input type="range" id="pc-range" min="3" max="25" step="0.1"><button type="button" class="btn ghost pc-step" data-pc-step="0.1" aria-label="0.1km/h 빠르게">+</button></div>
+        <div class="pc-chips" role="group" aria-label="자주 쓰는 속도"><button type="button" data-pc-kmh="6">6</button><button type="button" data-pc-kmh="8">8</button><button type="button" data-pc-kmh="10">10</button><button type="button" data-pc-kmh="12">12</button><button type="button" data-pc-kmh="14">14</button><button type="button" data-pc-kmh="16">16</button><span class="unit">km/h</span></div>
+      </div>
       <p class="err" id="pace-err" role="alert" hidden></p>
       <p class="note">러닝머신은 바람 저항이 없어 같은 속도라도 조금 쉽게 느껴집니다. 경사를 1%로 두는 방법이 널리 쓰입니다.</p>
     </form>

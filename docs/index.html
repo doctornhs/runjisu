@@ -35,7 +35,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="assets/site.css?v=cc9c2d5342">
+<link rel="stylesheet" href="assets/site.css?v=9f785f0520">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -233,6 +233,7 @@
       <div class="wx-temp"><span class="wx-t" id="wx-t">–</span><span class="wx-sky" id="wx-sky"></span></div>
       <ul class="wx-facts" id="wx-facts"><li>불러오는 중…</li></ul>
     </div>
+    <p class="wx-score" id="wx-score" hidden></p>
     <p class="wx-tip" id="wx-tip" hidden></p>
     <p class="wx-read" id="wx-read" hidden></p>
     <div id="wx-air"></div>
@@ -242,11 +243,6 @@
   <section class="panel" aria-labelledby="hr-h">
     <h2 id="hr-h">다가오는 대회</h2>
     <ul class="hraces" id="home-races">
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">2026 소년소녀 가장 돕기 기부런</b><span>2026년 12월 12일(토) · 10K · 5K · 서울</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">제3회 긍정의힘 마라톤</b><span>2026년 12월 12일(토) · 하프 · 10K · 5K · 서울</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">2026 ONE MORE RUN</b><span>2026년 12월 12일(토) · 하프 · 10K · 5K · 인천</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">2026 성남 헤리티지 런</b><span>2026년 12월 12일(토) · 10K · 5K · 경기</span></div></li>
-      <li data-date="2026-12-12"><span class="dday" data-dday></span><div><b lang="ko">화성레이스</b><span>2026년 12월 12일(토) · 10K · 5K · 경기</span></div></li>
       <li data-date="2026-12-13"><span class="dday" data-dday></span><div><b lang="ko">제36회 진주마라톤</b><span>2026년 12월 13일(일) · 풀 · 하프 · 10K · 5K · 경남</span></div></li>
       <li data-date="2026-12-13"><span class="dday" data-dday></span><div><b lang="ko">제5회 밤섬 마라톤</b><span>2026년 12월 13일(일) · 하프 · 10K · 5K · 서울</span></div></li>
       <li data-date="2026-12-13"><span class="dday" data-dday></span><div><b lang="ko">2026 시즌마감마라톤대회</b><span>2026년 12월 13일(일) · 하프 · 10K · 5K · 인천</span></div></li>
@@ -346,7 +342,7 @@
     </div>
     <div class="hub-group">
       <h3>달리기 너머</h3>
-      <nav class="next three" aria-label="그 밖의 도구">
+      <nav class="next three" aria-label="그 밖의 도구"><a href="/running-weather/"><b>오늘 몇 시에 달리면 좋을까</b><span>체감 온도, 습기, 바람, 비, 미세먼지를 묶은 러닝 점수와 옷차림, 앞으로 24시간 좋은 시간을 봅니다.</span><i>러닝 날씨 →</i></a>
         <a href="heart-rate-zones/"><b>시계에 뜬 심박은 어느 강도일까</b><span>나이나 최대심박으로 강도별 심박 범위를 계산합니다.</span><i>심박 존 →</i></a>
         <a href="fitness-age/"><b>내 체력은 몇 살일까</b><span>달리기 기록이 없어도 12분 달리기나 1.6km 걷기로 알 수 있습니다.</span><i>체력 나이 →</i></a>
         <a href="pace-converter/"><b>러닝머신 10km/h는 km당 몇 분?</b><span>속도와 페이스, 거리별 완주 기록을 서로 바꿉니다.</span><i>페이스 변환 →</i></a>
@@ -395,7 +391,7 @@
     <a href="tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>전체</span></a>
 </nav>
 <script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"./","race":"race-pace/","goals":"pace-chart/","calendar":"marathon-schedule/","plan":"training-week/","log":"log/","spike":"long-run-check/","shoes":"shoe-mileage/","heart":"heart-rate-zones/","pace":"pace-converter/","fitage":"fitness-age/","crew":"crew-pace-groups/","injury":"running-injuries/","terms":"running-terms/","gear":"gear/","tools":"tools/","about":"about/","privacy":"privacy/","tos":"terms-of-use/"},"pwa":true,"sw":"sw.js","reads":{"sci:vo2max":{"t":"VO2max","d":"최대산소섭취량(VO2max)이 무엇이고 무엇이 그 한계를 정하는지, 런지수와 어떻게 다른지, 인터벌 훈련이 왜 필요한지 정리했습니…","u":"/running-science/vo2max/"},"sci:lactate-threshold":{"t":"젖산 역치","d":"젖산이 피로 물질이라는 오해, 역치가 무엇이고 왜 10km부터 마라톤까지의 기록을 가장 잘 설명하는지, 템포 런을 어떻게 하는지…","u":"/running-science/lactate-threshold/"},"sci:running-economy":{"t":"러닝 이코노미","d":"VO2max가 비슷해도 기록이 갈리는 이유인 러닝 이코노미, 그리고 빠른 반복 훈련·근력 운동·신발·케이던스가 여기에 어떻게 작용…","u":"/running-science/running-economy/"},"sci:training-intensities":{"t":"훈련 강도 다섯 단계","d":"다니엘스가 훈련 강도를 이지·마라톤·역치·인터벌·반복 다섯 단계로 나눈 이유와 각 단계의 목적, 한 주에 섞는 비율을 정리했습니다…","u":"/running-science/training-intensities/"},"sci:training-adaptation":{"t":"훈련 적응과 회복","d":"훈련 자극이 회복을 거쳐 실력이 되는 원리와, 조직마다 적응 속도가 달라 부상이 생기는 이유를 정형외과 관점에서 정리했습니다.","u":"/running-science/training-adaptation/"},"sci:heart-rate":{"t":"심박수와 훈련 강도","d":"최대 심박수 공식의 한계, 심박수로 강도를 정할 때 알아 둘 것, 페이스와 심박을 함께 쓰는 법을 정리했습니다.","u":"/running-science/heart-rate/"},"sci:heat-and-cold":{"t":"더위와 추위","d":"기온과 습도가 마라톤 기록을 늦추는 이유, 더위 적응과 물 마시기, 추운 날 부상을 줄이는 법을 정리했습니다.","u":"/running-science/heat-and-cold/"},"sci:taper":{"t":"테이퍼링","d":"대회 전 훈련량을 줄이는 테이퍼링의 근거와 방법, 줄이지 말아야 할 것, 대회 직전 먹는 법과 몸 관리를 정리했습니다.","u":"/running-science/taper/"},"col:incheon-marathon-2026":{"t":"1년 만에 다시 선 인천마라톤","d":"사점이 5km 뒤로 밀려나기까지","u":"/column/incheon-marathon-2026/"},"news:finish-line-cardiac-risk":{"t":"마라톤 사고는 왜 결승선 앞에서 많을까","d":"박광식 KBS 의학전문기자와 이종영 한림대성심병원 순환기내과 교수의 대담 영상을 정리했습니다. 결승선 직전 무리한 스퍼트의 위험…","u":"/news/finish-line-cardiac-risk/"},"inj:it-band-syndrome":{"t":"장경인대 증후군","d":"달릴 때 무릎 바깥쪽이 아프다면","u":"/running-injuries/it-band-syndrome/"},"inj:runners-knee":{"t":"슬개대퇴 통증 증후군","d":"계단과 쪼그려 앉기에서 무릎 앞이 아프다면","u":"/running-injuries/runners-knee/"},"inj:shin-splints":{"t":"신스플린트","d":"달릴 때 정강이 안쪽이 아프다면","u":"/running-injuries/shin-splints/"},"inj:stress-fracture":{"t":"피로골절","d":"한 점이 콕 집어 아프고 달릴수록 심해진다면","u":"/running-injuries/stress-fracture/"},"inj:plantar-fasciitis":{"t":"족저근막염","d":"아침 첫걸음에 발뒤꿈치가 아프다면","u":"/running-injuries/plantar-fasciitis/"},"inj:achilles-tendinopathy":{"t":"아킬레스건병증","d":"아침에 아킬레스건이 뻣뻣하고 아프다면","u":"/running-injuries/achilles-tendinopathy/"},"inj:hamstring-strain":{"t":"햄스트링 손상","d":"질주하다 허벅지 뒤가 뜨끔했다면","u":"/running-injuries/hamstring-strain/"},"inj:ankle-sprain":{"t":"발목 염좌","d":"달리다 발목을 접질렸다면","u":"/running-injuries/ankle-sprain/"}}};</script>
-<script src="assets/core.js?v=cc9c2d5342" defer></script>
-<script src="assets/app.js?v=cc9c2d5342" defer></script>
+<script src="assets/core.js?v=9f785f0520" defer></script>
+<script src="assets/app.js?v=9f785f0520" defer></script>
 </body>
 </html>

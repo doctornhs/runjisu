@@ -1338,3 +1338,34 @@
 §2f8d815 Running in the cold: what changes
 §22d99d6 Running in the heat: what changes
 §ff49957 Major races: course notes and goal pace tables
+§682f663 Distance so far
+§3ca2c40 <span class="big" id="ly-total">–</span><span class="cap">Total distance run</span>
+§0a6da93 <span class="big" id="ly-streak">–</span><span class="cap" id="ly-streak-cap">Weeks in a row with a run</span>
+§3591c09 <span class="big" id="ly-year">–</span><span class="cap" id="ly-year-cap">This year</span>
+§bc52dc6 Days you ran in the last 26 weeks. Each square is a day; darker means more distance.
+§0d7a14d Total distance milestones
+§35be82d Days run in the last 26 weeks
+§47d3616 <small>wk</small>
+§e1ef2b7 Weeks with at least one run, including this week
+§8a09139 Run this week to make it
+§18d789e weeks in a row
+§5093289 Run once this week to start a streak
+§905f91e ,
+§4fafca2 runs ·
+§6420b20 days
+§459ffb4 <p>Next milestone: <b>
+§6f19af9 km</b>, <b>
+§b7b441b km</b> to go.</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="
+§cbf90c2 " aria-label="To the next milestone"><span class="band" style="left:0;width:
+§4294718 <p>You've passed every milestone. Impressive.</p>
+§fcfb8b8 Longest run this year:
+§cac2fe3 Biggest week: starting
+§a2324db ,
+§656ab2a Example data.
+§e076ce2 Adjust speed
+§7a90e17 0.1 km/h slower
+§ea2dc7e 0.1 km/h faster
+§541f818 Common speeds
+§c8d726f Find a tool
+§4efb029 No matching tool. Try another word.
+§85ed788 Tool name, e.g. pace, heart rate, shoes

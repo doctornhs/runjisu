@@ -131,6 +131,38 @@ ok('40세 최대심박 추정 180', Core.estMaxHr(40) === 180);
   ok('그룹 페이스: 가장 느린 사람의 이지 범위', gsa.every(g => Math.abs(g.easy[1] - Core.paces(g.low).eSlow) < 1e-6));
   ok('그룹 수가 사람보다 많으면 사람 수만큼', Core.crewGroups(crew.members.slice(0, 2), 5).length === 2);
   ok('날씨가 없어도 공기가 나쁘면 알린다', Core.runTip({ feels: NaN, code: NaN, pm10: null, pm25: 50 }).level === 1);
+  /* 기록 모아 보기 */
+  const lr = [{ d: '2026-12-01', km: 10 }, { d: '2026-12-08', km: 12 }, { d: '2026-12-10', km: 21.1 }, { d: '2026-11-20', km: 5 }, { d: '2025-12-30', km: 30 }, { d: '2026-12-20', km: 9 }];
+  const ls = Core.logSummary(lr, '2026-12-13');
+  ok('기록 요약: 앞날은 빼고 누적', ls.total === 78.1);
+  ok('기록 요약: 올해 거리·횟수·최장', ls.year.km === 48.1 && ls.year.runs === 4 && ls.year.longest.km === 21.1);
+  ok('기록 요약: 몇 주째 이어 달리는지', ls.streak === 2 && ls.thisWeek === true && Core.logSummary(lr, '2026-12-15').streak === 2 && Core.logSummary(lr, '2026-12-22').streak === 3 && Core.logSummary(lr, '2026-12-29').streak === 0);
+  ok('기록 요약: 이정표 42.195 지났고 다음은 100', ls.done.length === 1 && ls.next === 100 && ls.toNext === 21.9);
+  ok('기록 요약: 26주 달력 칸, 월요일부터', ls.cells.length === 182 && new Date(ls.start * 864e5).getUTCDay() === 1);
+  ok('기록 요약: 가장 많이 달린 주', ls.year.bestWeek.km === 33.1);
+  /* 러닝 날씨 점수 */
+  const sc = w => Core.runScore(Object.assign({ t: 10, feels: 10, dp: 2, wind: 2, rain: 0, code: 1, pm: 0, night: false }, w));
+  ok('서늘하고 맑으면 100점 최고', sc({}).score === 100 && sc({}).label === '최고');
+  ok('체감 0도는 좋음, 영하 15도는 주의', sc({ feels: 0 }).label === '좋음' && sc({ feels: -15 }).label === '주의');
+  ok('체감 31도 후텁지근하면 미루기 쪽', sc({ t: 30, feels: 31, dp: 24 }).level <= 1 && sc({ t: 30, feels: 31, dp: 24 }).why.includes('후텁지근함'));
+  ok('비 오면 깎이고 이유에 비', sc({ rain: 1, code: 61 }).score <= 75 && sc({ rain: 1, code: 61 }).why.includes('비'));
+  ok('천둥·번개와 미세먼지 매우 나쁨은 10점 이하', sc({ code: 95 }).score <= 10 && sc({ pm: 3 }).score <= 10);
+  ok('미세먼지 나쁨은 30점 빼기', sc({ pm: 2 }).score === 70);
+  ok('어두우면 8점 빼기', sc({ night: true }).score === 92);
+  ok('이슬점: 25도 습도 60%는 약 16.7도', Math.abs(Core.dewPoint(25, 60) - 16.7) < 0.3);
+  ok('옷차림: 체감 -5도는 비니와 기모 타이츠', Core.outfit(-5).extra.includes('비니') && Core.outfit(-5).bottom === '기모 타이츠');
+  ok('옷차림: 밤이면 반사띠', Core.outfit(12, { night: true }).extra.some(x => /반사띠/.test(x)));
+  ok('더위 보정: 28도 이슬점 20도(화씨 합 150)는 3~4.5%', (h => h.sum === 150 && h.lo === 3 && h.hi === 4.5 && !h.stop)(Core.heatAdjust(28, 20)));
+  ok('더위 보정: 서늘하면 0%', Core.heatAdjust(10, 0).hi === 0);
+  const mh = Core.metHours({ properties: { timeseries: [
+    { time: '2026-12-13T05:00:00Z', data: { instant: { details: { air_temperature: 6, relative_humidity: 60, wind_speed: 1 } }, next_1_hours: { summary: { symbol_code: 'clearsky_day' }, details: { precipitation_amount: 0 } } } },
+    { time: '2026-12-16T06:00:00Z', data: { instant: { details: { air_temperature: 4, relative_humidity: 90, wind_speed: 3 } }, next_6_hours: { summary: { symbol_code: 'rain' }, details: { precipitation_amount: 6 } } } }] } });
+  ok('MET 시간 예보: 1시간·6시간 간격, 6시간 비는 시간당으로', mh.length === 2 && mh[0].step === 1 && mh[1].step === 6 && mh[1].rain === 1 && mh[1].code === 63);
+  ok('한국 시각: 05시 UTC는 14시', Core.kst(mh[0].at).hour === 14 && Core.kst(mh[0].at).date === '2026-12-13');
+  const ds = Core.dayScores(mh, () => 0, () => ({ rise: '07:37', set: '17:14' }));
+  ok('날짜별 점수: 비 오는 날이 더 낮다', ds.length === 2 && ds[0].best.score > ds[1].best.score && ds[0].best.hour === 14);
+  const om = Core.omHours({ hourly: { time: ['2026-12-13T14:00'], temperature_2m: [6], relative_humidity_2m: [60], wind_speed_10m: [1], precipitation: [0], weather_code: [0], apparent_temperature: [4] } });
+  ok('Open-Meteo 시간 예보도 같은 모양', om.length === 1 && Core.kst(om[0].at).hour === 14 && om[0].feels === 4);
 }
 
 console.log(fail ? `\n${fail}개 실패` : '\n전부 통과');

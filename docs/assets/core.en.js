@@ -389,21 +389,164 @@ const Core = (() => {
     const at = mins => { const t = ((Math.round(mins + tzHours * 60) % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
     return { rise: at(720 - 4 * (lon + ha) - eq), set: at(720 - 4 * (lon - ha) - eq) };
   }
+  /** 체감 온도: 호주 기상청 식(햇볕 제외). Open-Meteo와 같은 식. 바람은 m/s */
+  function feelsLike(t, rh, ws) {
+    if (!Number.isFinite(t)) return NaN;
+    if (!Number.isFinite(rh) || !Number.isFinite(ws)) return t;
+    return Math.round((t + 0.33 * (rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t))) - 0.70 * ws - 4.00) * 10) / 10;
+  }
+  /** 이슬점(°C). Magnus 식 */
+  function dewPoint(t, rh) {
+    if (!Number.isFinite(t) || !Number.isFinite(rh) || rh <= 0) return NaN;
+    const g = 17.27 * t / (237.7 + t) + Math.log(Math.min(rh, 100) / 100);
+    return Math.round(237.7 * g / (17.27 - g) * 10) / 10;
+  }
+  /** MET Norway 날씨 기호 → WMO 날씨 코드 */
+  function symCode(sym) {
+    sym = String(sym || '');
+    return /thunder/.test(sym) ? 95 : /sleet/.test(sym) ? 66 : /snowshowers/.test(sym) ? 85 : /snow/.test(sym) ? (/heavy/.test(sym) ? 75 : /light/.test(sym) ? 71 : 73)
+      : /rainshowers/.test(sym) ? 80 : /rain/.test(sym) ? (/heavy/.test(sym) ? 65 : /light/.test(sym) ? 61 : 63) : /fog/.test(sym) ? 45
+      : /partlycloudy/.test(sym) ? 2 : /cloudy/.test(sym) ? 3 : /fair/.test(sym) ? 1 : /clearsky/.test(sym) ? 0 : NaN;
+  }
   /** 노르웨이 기상청(MET Norway) 예보를 Open-Meteo 응답 모양으로 바꾼다. 기온 예비 자료 */
   function metNow(j, lat, lon, ymd) {
     const ts = j && j.properties && j.properties.timeseries, x = ts && ts[0] && ts[0].data;
     const det = x && x.instant && x.instant.details;
     if (!det || !Number.isFinite(det.air_temperature)) return null;
     const t = det.air_temperature, rh = det.relative_humidity, ws = det.wind_speed;
-    // 체감 온도: Open-Meteo와 같은 호주 기상청 식(햇볕 제외)
-    const feels = Number.isFinite(rh) && Number.isFinite(ws) ? t + 0.33 * (rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t))) - 0.70 * ws - 4.00 : t;
-    const sym = String((x.next_1_hours || x.next_6_hours || {}).summary ? (x.next_1_hours || x.next_6_hours).summary.symbol_code : '');
-    const code = /thunder/.test(sym) ? 95 : /sleet/.test(sym) ? 66 : /snowshowers/.test(sym) ? 85 : /snow/.test(sym) ? (/heavy/.test(sym) ? 75 : /light/.test(sym) ? 71 : 73)
-      : /rainshowers/.test(sym) ? 80 : /rain/.test(sym) ? (/heavy/.test(sym) ? 65 : /light/.test(sym) ? 61 : 63) : /fog/.test(sym) ? 45
-      : /partlycloudy/.test(sym) ? 2 : /cloudy/.test(sym) ? 3 : /fair/.test(sym) ? 1 : /clearsky/.test(sym) ? 0 : NaN;
+    const feels = feelsLike(t, rh, ws);
+    const code = symCode(((x.next_1_hours || x.next_6_hours || {}).summary || {}).symbol_code);
     const sun = sunTimes(ymd, lat, lon, 9);
     return { current: { temperature_2m: t, apparent_temperature: Math.round(feels * 10) / 10, relative_humidity_2m: rh, wind_speed_10m: ws, weather_code: code },
       current_units: { wind_speed_10m: 'm/s' }, daily: sun ? { sunrise: [ymd + 'T' + sun.rise], sunset: [ymd + 'T' + sun.set] } : null };
+  }
+  /** 한국 시각(UTC+9)으로 'YYYY-MM-DD'와 시(0~23) */
+  function kst(ms) { const s = new Date(ms + 9 * 3600000).toISOString(); return { date: s.slice(0, 10), hour: +s.slice(11, 13) }; }
+  /** MET Norway 예보 → 시간 목록. 앞 이틀 남짓은 1시간, 그 뒤는 6시간 간격이고 비는 시간당 mm로 고른다 */
+  function metHours(j) {
+    const ts = j && j.properties && j.properties.timeseries;
+    if (!Array.isArray(ts)) return [];
+    return ts.map(x => {
+      const d = x && x.data, det = d && d.instant && d.instant.details, at = Date.parse(x && x.time);
+      if (!det || !Number.isFinite(det.air_temperature) || !Number.isFinite(at)) return null;
+      const n1 = d.next_1_hours, n6 = d.next_6_hours, nx = n1 || n6 || d.next_12_hours || {};
+      const pr = n1 && n1.details ? n1.details.precipitation_amount : n6 && n6.details && Number.isFinite(n6.details.precipitation_amount) ? n6.details.precipitation_amount / 6 : NaN;
+      const t = det.air_temperature, rh = det.relative_humidity, ws = det.wind_speed;
+      return { at, t, rh, wind: ws, rain: Number.isFinite(pr) ? pr : NaN, code: symCode(nx.summary && nx.summary.symbol_code), feels: feelsLike(t, rh, ws), dp: dewPoint(t, rh), step: n1 ? 1 : 6 };
+    }).filter(Boolean);
+  }
+  /** Open-Meteo 시간 예보(timezone=Asia/Seoul, wind_speed_unit=ms) → 같은 모양 */
+  function omHours(j) {
+    const h = j && j.hourly;
+    if (!h || !Array.isArray(h.time)) return [];
+    return h.time.map((tm, i) => {
+      const t = (h.temperature_2m || [])[i], rh = (h.relative_humidity_2m || [])[i], ws = (h.wind_speed_10m || [])[i];
+      if (!Number.isFinite(t)) return null;
+      const ap = (h.apparent_temperature || [])[i];
+      return { at: Date.parse(tm + ':00+09:00'), t, rh, wind: ws, rain: (h.precipitation || [])[i], code: (h.weather_code || [])[i], feels: Number.isFinite(ap) ? ap : feelsLike(t, rh, ws), dp: dewPoint(t, rh), step: 1 };
+    }).filter(Boolean);
+  }
+
+  /* ── 러닝 날씨 점수: 100점에서 체감 온도·습기·바람·비·미세먼지·어둠만큼 뺀다 ── */
+  const SCORE_LABELS = ['미루기', '주의', 'Moderate', 'Good', '최고'];
+  const isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+  const isWet = c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || isSnow(c);
+  const isStorm = c => c >= 95 && c <= 99;
+  /** w: { t, feels, dp, wind, rain(mm/h), code, pm(0~3 또는 -1), night } → { score, level(0~4), label, why[] } */
+  function runScore(w) {
+    let s = 100;
+    const why = [], f = Number.isFinite(w.feels) ? w.feels : w.t;
+    if (Number.isFinite(f)) {
+      if (f < 7) { const p = (7 - f) * 2.5 + Math.max(0, -10 - f) * 2; s -= p; if (p >= 12) why.push(f <= -10 ? '매우 추움' : '추움'); }
+      else if (f > 15) { const p = (f - 15) * 2.5 + Math.max(0, f - 25) * 3; s -= p; if (p >= 12) why.push(f >= 31 ? '무더위' : '더움'); }
+    }
+    if (Number.isFinite(w.dp) && w.dp > 16 && w.t > 18) { const p = (w.dp - 16) * 3; s -= p; if (p >= 6) why.push('후텁지근함'); }
+    if (w.wind > 5) { const p = (w.wind - 5) * 4; s -= p; if (p >= 6) why.push('강한 바람'); }
+    const rain = Number.isFinite(w.rain) ? w.rain : 0, snow = isSnow(w.code);
+    if (rain >= 0.1 || isWet(w.code)) { s -= Math.min(45, 15 + 10 * rain) + (snow ? 10 : 0); why.push(snow ? 'Snow' : 'Rain'); }
+    if (isStorm(w.code)) { s = Math.min(s, 10); why.push('천둥·번개'); }
+    if (w.pm === 1) s -= 5;
+    else if (w.pm === 2) { s -= 30; why.push('미세먼지 나쁨'); }
+    else if (w.pm === 3) { s = Math.min(s, 10); why.push('미세먼지 매우 나쁨'); }
+    if (w.night) s -= 8;
+    s = Math.max(0, Math.min(100, Math.round(s)));
+    const level = s >= 85 ? 4 : s >= 70 ? 3 : s >= 50 ? 2 : s >= 30 ? 1 : 0;
+    return { score: s, level, label: SCORE_LABELS[level], why };
+  }
+  /** 해가 떠 있는 시간인가. rise·set 은 'HH:MM' */
+  function isDark(hour, rise, set) {
+    const m = x => +x.slice(0, 2) + +x.slice(3) / 60;
+    if (!rise || !set) return hour < 7 || hour >= 18;
+    return hour + 0.5 < m(rise) || hour + 0.5 > m(set);
+  }
+  /** 체감 온도로 고르는 옷차림. 달리기 시작하면 몸이 데워지므로 서 있을 때보다 한 단계 가볍게 */
+  function outfit(f, o) {
+    o = o || {};
+    if (!Number.isFinite(f)) return null;
+    let top, bottom, extra;
+    if (f >= 22) { top = '민소매나 반팔'; bottom = '반바지'; extra = ['물']; if (!o.night) extra.unshift('챙 있는 모자', '선크림'); }
+    else if (f >= 15) { top = '반팔'; bottom = '반바지'; extra = []; }
+    else if (f >= 9) { top = '반팔이나 얇은 긴팔'; bottom = '반바지'; extra = []; }
+    else if (f >= 3) { top = '긴팔 기능성 티'; bottom = '반바지나 얇은 긴 타이츠'; extra = ['얇은 장갑']; }
+    else if (f >= -2) { top = '긴팔 기능성 티 + 얇은 바람막이'; bottom = '긴 타이츠'; extra = ['장갑', '귀를 덮는 머리띠']; }
+    else if (f >= -8) { top = '기모 긴팔 + 바람막이'; bottom = '기모 타이츠'; extra = ['장갑', '비니', '넥워머']; }
+    else { top = '세 겹: 땀 빼는 속옷, 보온층, 바람막이'; bottom = '기모 타이츠'; extra = ['두꺼운 장갑', '비니', '넥워머']; }
+    if (o.wet && f < 15 && !/바람막이/.test(top)) extra.push('얇은 방수 재킷');
+    if (o.wet) extra.push('챙 있는 모자');
+    if (o.wind > 5 && f < 15 && !/바람막이/.test(top) && !o.wet) extra.push('바람막이');
+    if (o.night) extra.push('밝은 옷이나 반사띠, 라이트');
+    return { top, bottom, extra: extra.filter((x, i) => extra.indexOf(x) === i) };
+  }
+  /** 더위 페이스 보정: 기온과 이슬점을 화씨로 더한 값으로 늦출 비율(%)을 고르는 경험 규칙 */
+  const HEAT_STEPS = [[100, 0, 0], [110, 0, 0.5], [120, 0.5, 1], [130, 1, 2], [140, 2, 3], [150, 3, 4.5], [160, 4.5, 6], [170, 6, 8], [180, 8, 10]];
+  function heatAdjust(t, dp) {
+    if (!Number.isFinite(t) || !Number.isFinite(dp)) return null;
+    const sum = Math.round(t * 1.8 + 32 + dp * 1.8 + 32);
+    if (sum > 180) return { sum, lo: 10, hi: 10, stop: true };
+    const st = HEAT_STEPS.find(x => sum <= x[0]);
+    return { sum, lo: st[1], hi: st[2], stop: false };
+  }
+  /** 시간 목록 → 날짜별 요약: 낮(6~21시) 가운데 가장 좋은 시각과 점수, 최저·최고 기온, 비 */
+  function dayScores(hours, pmByDate, sunByDate) {
+    const by = {}, out = [];
+    hours.forEach(h => {
+      const k = kst(h.at);
+      if (!by[k.date]) { by[k.date] = { date: k.date, tmin: Infinity, tmax: -Infinity, rain: 0, best: null, n: 0 }; out.push(by[k.date]); }
+      const d = by[k.date];
+      d.tmin = Math.min(d.tmin, h.t); d.tmax = Math.max(d.tmax, h.t);
+      if (Number.isFinite(h.rain)) d.rain += h.rain * (h.step || 1);
+      if (k.hour < 6 || k.hour > 21) return;
+      const sun = sunByDate && sunByDate(k.date), pm = pmByDate ? pmByDate(k.date) : -1;
+      const sc = runScore(Object.assign({}, h, { pm, night: isDark(k.hour, sun && sun.rise, sun && sun.set) }));
+      d.n++;
+      if (!d.best || sc.score > d.best.score) d.best = Object.assign({ hour: k.hour }, sc);
+    });
+    return out.filter(d => d.best).map(d => Object.assign(d, { rain: Math.round(d.rain * 10) / 10 }));
+  }
+  /* ── 달리기 기록 모아 보기: 누적 거리 이정표, 몇 주째 이어 달리는지, 올해 요약, 최근 26주 달력 ── */
+  const MILESTONES = [42.195, 100, 300, 500, 1000, 2000, 3000, 5000, 10000];
+  /** runs: [{d:'YYYY-MM-DD', km}] → 누적·올해·이어 달린 주·이정표·달력 칸 */
+  function logSummary(runs, ymd, nWeeks) {
+    const t = dayNum(ymd), year = ymd.slice(0, 4), w = weekIdx(t), n = nWeeks || 26;
+    let total = 0, yKm = 0, yRuns = 0, longest = null;
+    const yDays = {}, byDay = {}, byWeek = {};
+    (runs || []).forEach(r => {
+      const dn = dayNum(r.d); if (!(dn <= t) || !(r.km > 0)) return;
+      total += r.km; byDay[dn] = (byDay[dn] || 0) + r.km; byWeek[weekIdx(dn)] = (byWeek[weekIdx(dn)] || 0) + r.km;
+      if (r.d.slice(0, 4) === year) { yKm += r.km; yRuns++; yDays[r.d] = 1; if (!longest || r.km > longest.km) longest = { km: r.km, d: r.d }; }
+    });
+    let bestWeek = null;
+    Object.keys(byWeek).forEach(k => { const st = +k * 7 - 3; if (String(new Date(st * 864e5).toISOString()).slice(0, 4) !== year && String(new Date((st + 6) * 864e5).toISOString()).slice(0, 4) !== year) return;
+      if (!bestWeek || byWeek[k] > bestWeek.km) bestWeek = { km: tenth(byWeek[k]), label: dayLabel(st) }; });
+    // 이번 주에 아직 안 달렸으면 지난주부터 센다
+    let k = byWeek[w] ? w : w - 1, streak = 0;
+    while (byWeek[k]) { streak++; k--; }
+    const done = MILESTONES.filter(m => total >= m), next = MILESTONES.find(m => total < m) || null;
+    const prev = done.length ? done[done.length - 1] : 0;
+    const start = (w - n + 1) * 7 - 3, cells = [];
+    for (let d = start; d < start + n * 7; d++) cells.push({ dn: d, km: d > t ? null : tenth(byDay[d] || 0) });
+    return { total: tenth(total), year: { km: tenth(yKm), runs: yRuns, days: Object.keys(yDays).length, longest, bestWeek },
+      streak, thisWeek: !!byWeek[w], done, next, toNext: next ? tenth(next - total) : 0, pct: next ? Math.round((total - prev) / (next - prev) * 100) : 100, cells, start };
   }
   /** 오늘 달리기 한 줄. level 0 무난, 1 조심, 2 미루기. 날씨도 없고 공기도 괜찮으면 null */
   function runTip(w) {
@@ -432,11 +575,12 @@ const Core = (() => {
 
   return {
     runIndex, raceMinutes, paces, predictions, RACES, kmh, GATES, gate, pmGrade, dailyMeans, skyText, runTip, sunTimes, metNow, parseCrew, crewGroups,
+    feelsLike, dewPoint, kst, metHours, omHours, runScore, isDark, outfit, heatAdjust, dayScores, SCORE_LABELS,
     splits, goalCheck, weekPlan,
     dayNum, weekIdx, dayLabel, logStats,
     FRIEND, peerRow, peerPercentile, fitnessAge, nextTier, cooper, rockport,
     estMaxHr, hrZones, spike, shoeStatus, SHOE_TYPES,
-    fmtPace, fmtTime,
+    fmtPace, fmtTime, logSummary, MILESTONES,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

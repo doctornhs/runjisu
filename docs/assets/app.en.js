@@ -681,7 +681,27 @@
         </li>`;
       }).join('');
       $('#lg-more').hidden = sorted.length <= showN;
+      renderYear(runs, isEx);
       fillShoeSelect();
+    }
+    function renderYear(runs, isEx) {
+      if (!$('#ly-total')) return;
+      const y = Core.logSummary(runs, today(), 26), yr = today().slice(0, 4);
+      $('#ly-total').innerHTML = km1(y.total) + '<small>km</small>';
+      $('#ly-streak').innerHTML = y.streak + '<small>wk</small>';
+      $('#ly-streak-cap').textContent = y.streak ? (y.thisWeek ? 'Weeks with at least one run, including this week' : `Run this week to make it ${y.streak + 1}weeks in a row`) : 'Run once this week to start a streak';
+      $('#ly-year').innerHTML = km1(y.year.km) + '<small>km</small>';
+      $('#ly-year-cap').textContent = `${yr}, ${y.year.runs}runs · ${y.year.days}days`;
+      $('#ly-next').innerHTML = y.next ? `<p>Next milestone: <b>${y.next}km</b>, <b>${km1(y.toNext)}km</b> to go.</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${y.pct}" aria-label="To the next milestone"><span class="band" style="left:0;width:${y.pct}%;background:var(--accent)"></span></div>`
+        : '<p>You\'ve passed every milestone. Impressive.</p>';
+      $('#ly-marks').innerHTML = Core.MILESTONES.map(m => `<li class="${y.total >= m ? 'got' : ''}">${m === 42.195 ? '42.195km' : m.toLocaleString() + 'km'}</li>`).join('');
+      const max = Math.max(1, ...y.cells.map(c => c.km || 0));
+      $('#ly-heat').innerHTML = y.cells.map(c => { const lv = c.km === null ? -1 : !c.km ? 0 : Math.min(4, Math.ceil(c.km / max * 4));
+        return `<i data-h="${lv}" title="${Core.dayLabel(c.dn)}${c.km ? ' ' + km1(c.km) + 'km' : ''}"></i>`; }).join('');
+      const yy = y.year, facts = [];
+      if (yy.longest) facts.push(`Longest run this year: ${Core.dayLabel(Core.dayNum(yy.longest.d))}, ${km1(yy.longest.km)}km`);
+      if (yy.bestWeek) facts.push(`Biggest week: starting ${yy.bestWeek.label}, ${km1(yy.bestWeek.km)}km`);
+      $('#ly-facts').textContent = (isEx ? 'Example data. ' : '') + facts.join(' · ');
     }
     form.addEventListener('submit', e => {
       e.preventDefault();
@@ -889,6 +909,8 @@
       const sec = st.sec;
       if (src !== 'pace') { const s = Math.round(sec); $('#pc-m').value = Math.floor(s / 60); $('#pc-s').value = pad(s % 60); }
       if (src !== 'kmh') $('#pc-kmh').value = (3600 / sec).toFixed(1);
+      const rg = $('#pc-range'); if (rg && src !== 'range') rg.value = (3600 / sec).toFixed(1);
+      $$('[data-pc-kmh]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(3600 / sec - +b.dataset.pcKmh) < 0.05)));
       readNext(sec > 390 ? ['sci:training-intensities', 'sci:running-economy'] : ['sci:running-economy', 'sci:lactate-threshold']);
       $('#pace-rows').innerHTML = PACE_ROWS.map(r => `<tr><td>${r[0]}</td><td class="n">${Core.fmtTime(sec * r[1] / 60)}</td></tr>`).join('');
     }
@@ -901,6 +923,10 @@
     $('#pc-m').addEventListener('input', () => onInput('pace'));
     $('#pc-s').addEventListener('input', () => onInput('pace'));
     $('#pc-kmh').addEventListener('input', () => onInput('kmh'));
+    const setKmh = (v, src) => { v = Math.round(Math.min(30, Math.max(3, v)) * 10) / 10; showErr($('#pace-err'), ''); st.sec = 3600 / v; store.set('pace', st); render(src); };
+    if ($('#pc-range')) $('#pc-range').addEventListener('input', e => setKmh(+e.target.value, 'range'));
+    $$('[data-pc-step]').forEach(b => b.addEventListener('click', () => setKmh(3600 / st.sec + +b.dataset.pcStep)));
+    $$('[data-pc-kmh]').forEach(b => b.addEventListener('click', () => setKmh(+b.dataset.pcKmh)));
     form.addEventListener('submit', e => e.preventDefault());
     render();
   })();
@@ -1010,10 +1036,21 @@
   })();
 
   /* ───────── 오늘 달리기 날씨: 첫 화면. 날씨는 Open-Meteo, 대기질은 CAMS 예보 ───────── */
+  /* 날씨 두 곳(첫 화면 카드, 러닝 날씨 쪽)이 함께 쓰는 지역 목록과 요청 */
+  const WX_CITIES = [['Seoul', 37.57, 126.98], ['Incheon', 37.46, 126.71], ['Suwon', 37.26, 127.03], ['Chuncheon', 37.88, 127.73], ['Gangneung', 37.75, 128.88], ['Cheongju', 36.64, 127.49], ['Daejeon', 36.35, 127.38], ['Sejong', 36.48, 127.29],
+    ['Jeonju', 35.82, 127.15], ['Gwangju', 35.16, 126.85], ['Daegu', 35.87, 128.6], ['Pohang', 36.02, 129.34], ['Ulsan', 35.54, 129.31], ['Busan', 35.18, 129.08], ['Changwon', 35.23, 128.68], ['Jeju', 33.5, 126.53]];
+  function wxJson(url, ms) {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = setTimeout(() => { if (ac) ac.abort(); }, ms || 9000);
+    const done = x => { clearTimeout(timer); return x; };
+    return fetch(url, ac ? { signal: ac.signal } : {})
+      .then(r => r.ok ? r.json() : r.json().catch(() => ({})).then(j => { throw new Error('HTTP ' + r.status + (j && j.reason ? ' · ' + j.reason : '')); }))
+      .then(done, e => { done(); throw e; });
+  }
+
   (function initWeather() {
     const box = $('#wx'); if (!box) return;
-    const CITIES = [['Seoul', 37.57, 126.98], ['Incheon', 37.46, 126.71], ['Suwon', 37.26, 127.03], ['Chuncheon', 37.88, 127.73], ['Gangneung', 37.75, 128.88], ['Cheongju', 36.64, 127.49], ['Daejeon', 36.35, 127.38], ['Sejong', 36.48, 127.29],
-      ['Jeonju', 35.82, 127.15], ['Gwangju', 35.16, 126.85], ['Daegu', 35.87, 128.6], ['Pohang', 36.02, 129.34], ['Ulsan', 35.54, 129.31], ['Busan', 35.18, 129.08], ['Changwon', 35.23, 128.68], ['Jeju', 33.5, 126.53]];
+    const CITIES = WX_CITIES;
     const WX = 'https://api.open-meteo.com/v1/forecast?', AQ = 'https://air-quality-api.open-meteo.com/v1/air-quality?', MET = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?';
     const LIVE = SITE.mode === 'site';     // 미리보기(한 장짜리)는 바깥 주소를 막는 곳이 많아 한 번만 묻는다
     const SRC_MET = 'Temperature from <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" target="_blank" rel="noopener">the Norwegian Meteorological Institute (MET Norway)</a> forecasts (CC BY 4.0); sunrise and sunset are calculated · Air quality from CAMS forecasts (<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>). Particulate values are model forecasts, not station readings, so they may differ from <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">AirKorea</a> measurements. Grades follow Korea\'s Ministry of Environment forecast standard; forecast cells show the daily average (㎍/㎥).';
@@ -1033,14 +1070,7 @@
     const hm = iso => (typeof iso === 'string' && iso.length >= 16) ? iso.slice(11, 16) : '–';
     const one = v => Number.isFinite(v) ? v.toFixed(1) : '–';
     const clock = at => { const d = new Date(at); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-    function getJson(url, ms) {
-      const ac = typeof AbortController === 'function' ? new AbortController() : null;
-      const timer = setTimeout(() => { if (ac) ac.abort(); }, ms || 9000);
-      const done = x => { clearTimeout(timer); return x; };
-      return fetch(url, ac ? { signal: ac.signal } : {})
-        .then(r => r.ok ? r.json() : r.json().catch(() => ({})).then(j => { throw new Error('HTTP ' + r.status + (j && j.reason ? ' · ' + j.reason : '')); }))
-        .then(done, e => { done(); throw e; });
-    }
+    const getJson = wxJson;
     const wait = ms => new Promise(res => setTimeout(res, ms));
     const why = e => (e && e.name === 'AbortError') ? 'Request timed out' : String((e && e.message) || e).slice(0, 140);
     let wxErr = '', wxSrc = 'om';
@@ -1084,6 +1114,19 @@
       const tip = $('#wx-tip'), t = Core.runTip({ feels: n ? n.feels : NaN, code: n ? n.code : NaN, pm10: a ? a.pm10 : null, pm25: a ? a.pm25 : null });
       tip.hidden = !t;
       if (t) { tip.textContent = t.text; tip.dataset.level = t.level; }
+      const ws = $('#wx-score');
+      if (ws) {
+        const ok = SITE.mode === 'site' && SITE.lang === 'ko' && !!n;
+        ws.hidden = !ok;
+        if (ok) {
+          const lv = k => { const g = a && Core.pmGrade(k, a[k]); return g ? g.level : -1; };
+          const hr = new Date().getHours(), sc = Core.runScore({ t: n.t, feels: n.feels, dp: Core.dewPoint(n.t, n.hum), wind: n.wind, code: n.code,
+            pm: Math.max(lv('pm10'), lv('pm25')), night: Core.isDark(hr, n.rise !== '–' ? n.rise : '', n.set !== '–' ? n.set : '') });
+          ws.dataset.lv = sc.level;
+          ws.innerHTML = `<a href="/running-weather/"><span class="rw-badge" data-lv="${sc.level}"><b>${sc.score}</b>${sc.label}</span>`
+            + `<span>지금 러닝 점수${sc.why.length ? ' · ' + esc(sc.why.join(', ')) : ''}</span><i>좋은 시간·옷차림 보기 →</i></a>`;
+        }
+      }
       const wr = $('#wx-read');
       if (wr) {
         const f = n ? n.feels : NaN, cold = f <= 5, hot = f >= 25;
@@ -1104,7 +1147,7 @@
         + (!n && wxErr ? ' · Temperature error: ' + esc(wxErr) : '') + ' · ' + (n && data.src === 'met' ? SRC_MET : SRC_NOTE);
     }
     function fail() {
-      $('#wx-t').textContent = '–'; $('#wx-sky').textContent = ''; $('#wx-tip').hidden = true; $('#wx-air').innerHTML = ''; if ($('#wx-read')) $('#wx-read').hidden = true;
+      $('#wx-t').textContent = '–'; $('#wx-sky').textContent = ''; $('#wx-tip').hidden = true; if ($('#wx-score')) $('#wx-score').hidden = true; $('#wx-air').innerHTML = ''; if ($('#wx-read')) $('#wx-read').hidden = true;
       $('#wx-facts').innerHTML = '<li>' + (SITE.mode === 'site' ? 'Couldn\'t load the weather. <button type="button" class="linkish" data-wx-retry>Try again</button>' : 'Weather can\'t load in this preview. It appears on the published site.') + '</li>';
       note.innerHTML = (wxErr ? 'Error: ' + esc(wxErr) + ' · ' : '') + SRC_NOTE;
       later();
@@ -1164,6 +1207,161 @@
       }, { maximumAge: 600000, timeout: 8000 });
     });
     fillSel(); load();
+  })();
+
+  /* ───────── 러닝 날씨 쪽: 지금 점수, 옷차림, 앞으로 24시간 좋은 시간, 이번 주 날별 점수, 더위 페이스 보정 ───────── */
+  (function initRunWeather() {
+    const box = $('#rw'); if (!box) return;
+    const LIVE = SITE.mode === 'site';
+    const WX = 'https://api.open-meteo.com/v1/forecast?', AQ = 'https://air-quality-api.open-meteo.com/v1/air-quality?', MET = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?';
+    const sel = $('#rw-city'), hereBtn = $('#rw-here'), note = $('#rw-note');
+    const st = Object.assign({ city: 'Seoul', here: false }, store.get('wx', null) || {});
+    const useHere = () => !!st.here && Number.isFinite(st.lat) && Number.isFinite(st.lon);
+    const place = () => {
+      if (useHere()) return { name: 'My location', lat: st.lat, lon: st.lon };
+      const c = WX_CITIES.find(x => x[0] === st.city) || WX_CITIES[0];
+      return { name: c[0], lat: c[1], lon: c[2] };
+    };
+    function fillSel() {
+      sel.innerHTML = (useHere() ? '<option value="@">My location</option>' : '') + WX_CITIES.map(c => `<option value="${c[0]}">${c[0]}</option>`).join('');
+      sel.value = useHere() ? '@' : place().name;
+    }
+    const one = v => Number.isFinite(v) ? v.toFixed(1) : '–';
+    const WD = 'Sun,Mon,Tue,Wed,Thu,Fri,Sat'.split(',');
+    const dayName = d => { const dt = new Date(d + 'T00:00:00'); return { top: d === today() ? 'Today' : (dt.getMonth() + 1) + '/' + dt.getDate(), wd: WD[dt.getDay()] }; };
+    const wet = h => (Number.isFinite(h.rain) && h.rain >= 0.1) || (h.code >= 51 && h.code <= 86);
+    const SRC_MET = '날씨 <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" target="_blank" rel="noopener">노르웨이 기상청(MET Norway)</a> 예보(CC BY 4.0)';
+    const SRC_OM = '날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> 예보';
+    const SRC_AQ = ' · 미세먼지 CAMS 예보(<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>), 측정소 실측과 다를 수 있습니다 · 일출·일몰은 계산값';
+
+    function getHours(p) {
+      const q = 'latitude=' + p.lat + '&longitude=' + p.lon + '&timezone=Asia%2FSeoul';
+      const om = () => wxJson(WX + q + '&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&wind_speed_unit=ms&forecast_days=7')
+        .then(j => ({ src: 'om', hours: Core.omHours(j) }));
+      if (!LIVE) return om();
+      return wxJson(MET + 'lat=' + p.lat.toFixed(2) + '&lon=' + p.lon.toFixed(2))
+        .then(j => { const h = Core.metHours(j); if (!h.length) throw new Error('No MET data'); return { src: 'met', hours: h }; })
+        .catch(() => om());
+    }
+    function getAir(p) {
+      const q = 'latitude=' + p.lat + '&longitude=' + p.lon + '&timezone=Asia%2FSeoul';
+      return wxJson(AQ + q + '&hourly=pm10,pm2_5&forecast_days=5').then(j => {
+        const h = j && j.hourly; if (!h || !Array.isArray(h.time)) return null;
+        const byHour = {}, byDay = {};
+        h.time.forEach((tm, i) => {
+          const lv = Math.max((Core.pmGrade('pm10', (h.pm10 || [])[i]) || { level: -1 }).level, (Core.pmGrade('pm25', (h.pm2_5 || [])[i]) || { level: -1 }).level);
+          byHour[tm.slice(0, 13)] = lv;
+        });
+        const m10 = Core.dailyMeans(h.time, h.pm10 || []), m25 = Core.dailyMeans(h.time, h.pm2_5 || []), m25d = {};
+        m25.forEach(x => { m25d[x.date] = x.mean; });
+        m10.forEach(x => { byDay[x.date] = Math.max((Core.pmGrade('pm10', x.mean) || { level: -1 }).level, (Core.pmGrade('pm25', m25d[x.date]) || { level: -1 }).level); });
+        return { byHour, byDay };
+      }).catch(() => null);
+    }
+
+    function paint(p, wx, air, at) {
+      const sunMemo = {};
+      const sun = d => (d in sunMemo) ? sunMemo[d] : (sunMemo[d] = Core.sunTimes(d, p.lat, p.lon, 9));
+      const pmAt = ms => { if (!air) return -1; const k = Core.kst(ms); const v = air.byHour[k.date + 'T' + pad(k.hour)]; return Number.isFinite(v) ? v : (Number.isFinite(air.byDay[k.date]) ? air.byDay[k.date] : -1); };
+      const scoreOf = h => { const k = Core.kst(h.at), s = sun(k.date); return Core.runScore(Object.assign({}, h, { pm: pmAt(h.at), night: Core.isDark(k.hour, s && s.rise, s && s.set) })); };
+      const hours = wx.hours, now = Date.now();
+      const cur = hours.filter(h => h.at <= now + 30 * 60000).pop() || hours[0];
+      const k0 = Core.kst(cur.at), s0 = sun(k0.date), night0 = Core.isDark(Core.kst(now).hour, s0 && s0.rise, s0 && s0.set);
+      const sc = scoreOf(cur);
+
+      $('#rw-score').innerHTML = `<span class="rw-ring" data-lv="${sc.level}" style="--p:${sc.score}"><b>${sc.score}</b><i>${sc.label}</i></span>`
+        + `<div class="rw-now-txt"><p class="rw-temp"><b>${one(cur.t)}°</b> 체감 ${one(cur.feels)}° · ${esc(Core.skyText(cur.code) || '')}</p>`
+        + `<ul class="wx-facts"><li>습도<b>${Number.isFinite(cur.rh) ? Math.round(cur.rh) + '%' : '–'}</b></li><li>바람<b>${one(cur.wind)}m/s</b></li><li>비<b>${Number.isFinite(cur.rain) ? cur.rain.toFixed(1) + 'mm' : '–'}</b></li>`
+        + `<li>일출<b>${s0 ? s0.rise : '–'}</b></li><li>일몰<b>${s0 ? s0.set : '–'}</b></li></ul>`
+        + `<p class="rw-why">${sc.why.length ? '점수를 깎은 것: ' + esc(sc.why.join(', ')) : '점수를 크게 깎는 요인이 없습니다.'}</p></div>`;
+
+      const o = Core.outfit(cur.feels, { night: night0, wet: wet(cur), wind: cur.wind });
+      $('#rw-outfit').innerHTML = o ? `<li><i>상의</i><b>${esc(o.top)}</b></li><li><i>하의</i><b>${esc(o.bottom)}</b></li>`
+        + (o.extra.length ? `<li><i>챙길 것</i><b>${esc(o.extra.join(', '))}</b></li>` : '') : '<li>기온을 불러오지 못했습니다.</li>';
+
+      const next = hours.filter(h => h.at >= cur.at && h.at < cur.at + 24 * 3600000 && (h.step || 1) === 1).map(h => Object.assign({ k: Core.kst(h.at) }, h, { sc: scoreOf(h) }));
+      const day = next.filter(h => h.k.hour >= 5 && h.k.hour <= 22);
+      const best = (day.length ? day : next).reduce((a, b) => (b.sc.score > a.sc.score ? b : a), (day.length ? day : next)[0]);
+      $('#rw-best').innerHTML = best ? `가장 좋은 시간은 <b>${best.k.date === today() ? 'Today' : '내일'} ${best.k.hour}시</b>, <span class="rw-badge" data-lv="${best.sc.level}"><b>${best.sc.score}</b>${best.sc.label}</span>`
+        + ` Feels like ${one(best.feels)}°${best.sc.why.length ? ' · ' + esc(best.sc.why.join(', ')) : ''}` : '';
+      $('#rw-hours').innerHTML = next.map(h => `<li class="${h === best ? 'best' : ''}" data-lv="${h.sc.level}" title="${h.k.hour}시 ${h.sc.score}점 ${h.sc.label}, 체감 ${one(h.feels)}°">`
+        + `<span class="rw-bar"><i style="height:${Math.max(6, h.sc.score)}%"></i></span><b>${h.sc.score}</b><small>${h.k.hour === 0 ? '0시<br>' + dayName(h.k.date).wd : h.k.hour + '시'}</small></li>`).join('');
+
+      const days = Core.dayScores(hours, d => (air && Number.isFinite(air.byDay[d]) ? air.byDay[d] : -1), sun).slice(0, 7);
+      const top = days.reduce((a, b) => (b.best.score > a.best.score ? b : a), days[0]);
+      $('#rw-days').innerHTML = days.map(d => { const n = dayName(d.date);
+        return `<li data-lv="${d.best.level}"${d === top ? ' class="top"' : ''}><span class="rw-d"><b>${n.top}</b><small>${n.wd}요일</small></span>`
+          + `<span class="rw-badge" data-lv="${d.best.level}"><b>${d.best.score}</b>${d.best.label}</span>`
+          + `<span class="rw-dt">${d.best.hour}시 무렵${d === top ? ' <em>이번 주 최고</em>' : ''}<small>${Math.round(d.tmin)}° / ${Math.round(d.tmax)}°${d.rain >= 0.5 ? ' · 비 ' + d.rain.toFixed(1) + 'mm' : ''}${d.best.why.length ? ' · ' + esc(d.best.why.join(', ')) : ''}</small></span></li>`; }).join('');
+
+      const peak = next.filter(h => h.k.date === k0.date).reduce((a, b) => (b.t > a.t ? b : a), cur);
+      const adj = Core.heatAdjust(peak.t, peak.dp), c = currentIndex(), pc = Core.paces(c.idx);
+      const slow = (sec, pct) => Core.fmtPace(sec * (1 + pct / 100));
+      let ht;
+      if (!adj) ht = '<p>기온 자료가 없어 계산하지 못했습니다.</p>';
+      else if (adj.stop) ht = `<p class="rw-heat-warn">오늘 가장 더운 때(${peak.k ? peak.k.hour : k0.hour}시) 기온과 이슬점을 화씨로 더하면 <b>${adj.sum}</b>입니다. 이 정도면 페이스를 맞추는 훈련은 쉬고, 달리더라도 짧고 가볍게, 시원한 시간에 하세요.</p>`;
+      else if (adj.hi === 0) ht = `<p>오늘 가장 더운 때도 기온과 이슬점의 화씨 합이 <b>${adj.sum}</b>로 낮아 더위 때문에 페이스를 늦출 필요는 없습니다. 추운 날에는 처음 10분을 천천히 시작해 몸을 데우세요.</p>`;
+      else ht = `<p>오늘 가장 더운 때 기온과 이슬점의 화씨 합은 <b>${adj.sum}</b>입니다. 이럴 때는 페이스를 <b>${adj.lo}~${adj.hi}%</b> 늦추는 편이 안전합니다.</p>`
+        + `<ul class="rw-paces"><li><i>쉬운 달리기</i><b>${Core.fmtPace(pc.eFast)}~${Core.fmtPace(pc.eSlow)}</b> → <b>${slow(pc.eFast, adj.lo)}~${slow(pc.eSlow, adj.hi)}</b>/km</li>`
+        + `<li><i>마라톤 페이스</i><b>${Core.fmtPace(pc.m)}</b> → <b>${slow(pc.m, adj.lo)}~${slow(pc.m, adj.hi)}</b>/km</li>`
+        + `<li><i>역치 페이스</i><b>${Core.fmtPace(pc.t)}</b> → <b>${slow(pc.t, adj.lo)}~${slow(pc.t, adj.hi)}</b>/km</li></ul>`
+        + `<p class="note">${esc(BRAND)} ${c.idx.toFixed(1)}(${esc(c.basis)} ${c.example ? ', 예시 기록' : ''})로 계산했습니다. <a href="${href('home')}">${c.example ? 'Enter my result' : 'Change result'} →</a></p>`;
+      $('#rw-heat').innerHTML = ht;
+
+      const d = new Date(at);
+      note.innerHTML = `${p.name} · ${pad(d.getHours())}:${pad(d.getMinutes())} 기준 · ${wx.src === 'met' ? SRC_MET : SRC_OM}${air ? SRC_AQ : ' · 미세먼지 예보를 불러오지 못해 점수에 넣지 않았습니다'}`;
+      box.dataset.state = 'ok';
+    }
+    function fail(msg) {
+      box.dataset.state = 'fail';
+      $('#rw-score').innerHTML = `<p>${msg} <button type="button" class="linkish" data-rw-retry>다시 불러오기</button></p>`;
+      ['#rw-outfit', '#rw-hours', '#rw-days'].forEach(s => { $(s).innerHTML = ''; });
+      $('#rw-best').innerHTML = ''; $('#rw-heat').innerHTML = '';
+    }
+    let seq = 0;
+    function load(force) {
+      const p = place(), key = 'rw:' + p.lat.toFixed(2) + ',' + p.lon.toFixed(2), hit = store.get('rwc', null), mine = ++seq;
+      if (!force && hit && hit.key === key && Date.now() - hit.at < 30 * 60000 && hit.wx) { paint(p, hit.wx, hit.air, hit.at); return; }
+      if (typeof fetch !== 'function') { fail('이 브라우저에서는 날씨를 불러올 수 없습니다.'); return; }
+      if (!LIVE) { fail('Weather can\'t load in this preview. It appears on the published site.'); return; }
+      $('#rw-score').innerHTML = '<p>불러오는 중…</p>';
+      Promise.all([getHours(p).catch(() => null), getAir(p)]).then(r => {
+        if (mine !== seq) return;
+        const wx = r[0], air = r[1], at = Date.now();
+        if (!wx || !wx.hours.length) { if (hit && hit.key === key && hit.wx) { paint(p, hit.wx, hit.air, hit.at); note.innerHTML += ' · Couldn\'t refresh; showing saved values'; } else fail('날씨를 불러오지 못했습니다.'); return; }
+        store.set('rwc', { key, at, wx, air });
+        paint(p, wx, air, at);
+      });
+    }
+    box.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-rw-retry]')) load(true); });
+    sel.addEventListener('change', () => { if (sel.value === '@') return; st.city = sel.value; st.here = false; store.set('wx', st); fillSel(); load(); });
+    if (!navigator.geolocation || !LIVE) hereBtn.hidden = true;
+    else hereBtn.addEventListener('click', () => {
+      hereBtn.disabled = true;
+      navigator.geolocation.getCurrentPosition(pos => {
+        hereBtn.disabled = false;
+        st.here = true; st.lat = Math.round(pos.coords.latitude * 10) / 10; st.lon = Math.round(pos.coords.longitude * 10) / 10;
+        store.set('wx', st); fillSel(); load();
+      }, () => { hereBtn.disabled = false; hereBtn.textContent = 'Couldn\'t get your location'; setTimeout(() => { hereBtn.textContent = 'My location'; }, 2500); },
+      { maximumAge: 600000, timeout: 8000 });
+    });
+    fillSel(); load();
+  })();
+
+  /* ───────── 전체 도구: 이름으로 찾기 ───────── */
+  (function initToolFind() {
+    const q = $('#tool-q'); if (!q) return;
+    const view = q.closest('[data-view]'), cards = $$('.next a', view), none = $('#tool-none');
+    const norm = x => String(x || '').toLowerCase().replace(/\s+/g, '');
+    cards.forEach(a => { a.dataset.find = norm(a.textContent); });
+    q.addEventListener('input', () => {
+      const v = norm(q.value); let hit = 0;
+      cards.forEach(a => { const on = !v || a.dataset.find.indexOf(v) >= 0; a.hidden = !on; if (on) hit++; });
+      $$('.next', view).forEach(g => { g.hidden = !!v && !$$('a', g).some(a => !a.hidden); });
+      $$('.hub-group', view).forEach(g => { g.hidden = !!v && !$$('a', g).some(a => !a.hidden); });
+      $$('section.panel', view).forEach(g => { const nav = $('.next', g); if (nav) g.hidden = nav.hidden; });
+      none.hidden = !v || hit > 0;
+    });
   })();
 
   /* ───────── 전국 대회 목록: 다가오는 대회 / 2027 예상, 종목·지역·이름으로 거르기 ───────── */

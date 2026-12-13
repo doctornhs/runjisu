@@ -35,7 +35,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="../assets/site.css?v=cc9c2d5342">
+<link rel="stylesheet" href="../assets/site.css?v=9f785f0520">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -84,6 +84,22 @@
     </div>
     <p class="note">막대는 월요일부터 일요일까지 한 주 동안 달린 거리(km)입니다. 아래 날짜는 그 주의 월요일입니다.</p>
     <div class="cta"><span>이번에 달릴 거리가 상한을 넘는다면</span><a href="../long-run-check/">거리 급증 체크 →</a></div>
+  </section>
+
+  <section class="panel" aria-labelledby="log-yr-h">
+    <h2 id="log-yr-h">쌓인 거리</h2>
+    <div class="peer-grid three">
+      <div class="stat"><span class="big" id="ly-total">–</span><span class="cap">지금까지 달린 거리</span></div>
+      <div class="stat"><span class="big" id="ly-streak">–</span><span class="cap" id="ly-streak-cap">몇 주째 이어 달리는지</span></div>
+      <div class="stat"><span class="big" id="ly-year">–</span><span class="cap" id="ly-year-cap">올해</span></div>
+    </div>
+    <div class="ly-next" id="ly-next"></div>
+    <ol class="ly-marks" id="ly-marks" aria-label="누적 거리 이정표"></ol>
+    <div class="ly-heat-wrap">
+      <div class="ly-heat" id="ly-heat" role="img" aria-label="최근 26주 달린 날"></div>
+      <p class="note">최근 26주 동안 달린 날입니다. 한 칸이 하루이고 진할수록 많이 달린 날입니다.</p>
+    </div>
+    <p class="note" id="ly-facts"></p>
   </section>
 
   <div class="two">
@@ -195,7 +211,7 @@
     <a href="../tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>전체</span></a>
 </nav>
 <script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../","race":"../race-pace/","goals":"../pace-chart/","calendar":"../marathon-schedule/","plan":"../training-week/","log":"../log/","spike":"../long-run-check/","shoes":"../shoe-mileage/","heart":"../heart-rate-zones/","pace":"../pace-converter/","fitage":"../fitness-age/","crew":"../crew-pace-groups/","injury":"../running-injuries/","terms":"../running-terms/","gear":"../gear/","tools":"../tools/","about":"../about/","privacy":"../privacy/","tos":"../terms-of-use/"},"pwa":true,"sw":"../sw.js"};</script>
-<script src="../assets/core.js?v=cc9c2d5342" defer></script>
-<script src="../assets/app.js?v=cc9c2d5342" defer></script>
+<script src="../assets/core.js?v=9f785f0520" defer></script>
+<script src="../assets/app.js?v=9f785f0520" defer></script>
 </body>
 </html>

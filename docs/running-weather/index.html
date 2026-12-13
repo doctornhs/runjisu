@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>러닝 날씨: 오늘 달리기 점수, 옷차림, 좋은 시간 | 런지수</title>
+<meta name="description" content="체감 온도, 습기, 바람, 비, 미세먼지, 어두운 시간을 묶은 0~100점 러닝 점수. 지금 입을 옷, 앞으로 24시간 가장 좋은 시간, 이번 주 날별 점수, 더위 페이스 보정까지 한 번에 봅니다.">
+<script>try{if(localStorage.getItem('rj:big')==='true')document.documentElement.classList.add('big')}catch(e){}</script>
+<link rel="canonical" href="https://runjisu.com/running-weather/">
+<meta property="og:url" content="https://runjisu.com/running-weather/">
+<meta property="og:image" content="https://runjisu.com/running-weather/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ko" href="https://runjisu.com/running-weather/">
+<link rel="alternate" hreflang="x-default" href="https://runjisu.com/running-weather/">
+<meta property="og:title" content="러닝 날씨: 오늘 달리기 점수, 옷차림, 좋은 시간 | 런지수">
+<meta property="og:description" content="체감 온도, 습기, 바람, 비, 미세먼지, 어두운 시간을 묶은 0~100점 러닝 점수. 지금 입을 옷, 앞으로 24시간 가장 좋은 시간, 이번 주 날별 점수, 더위 페이스 보정까지 한 번에 봅니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="런지수">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a111e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="런지수">
+<link rel="alternate" type="application/rss+xml" title="런지수" href="../feed.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"러닝 점수는 어떻게 매기나요?","acceptedAnswer":{"@type":"Answer","text":"100점에서 시작해 체감 온도가 7도보다 낮거나 15도보다 높을수록, 이슬점이 높아 후텁지근할수록, 바람이 초속 5m를 넘을수록, 비나 눈이 올수록, 미세먼지 예보가 나쁠수록, 해가 진 뒤일수록 점수를 뺍니다. 천둥·번개나 미세먼지 매우 나쁨이면 10점 아래로 내립니다."}},{"@type":"Question","name":"달리기 가장 좋은 기온은 몇 도인가요?","acceptedAnswer":{"@type":"Answer","text":"대부분의 러너는 체감 7~15도에서 기록이 가장 잘 나옵니다. 달리기 시작하면 몸에서 열이 많이 나기 때문에 서 있을 때 살짝 쌀쌀한 날이 달리기에는 알맞습니다."}},{"@type":"Question","name":"옷은 어떻게 입어야 하나요?","acceptedAnswer":{"@type":"Answer","text":"서 있을 때보다 10도쯤 따뜻하다고 생각하고 한 단계 가볍게 입으세요. 처음 5분이 살짝 춥게 느껴지면 알맞게 입은 것입니다. 손, 귀, 목은 작은 장비로 따로 가리면 조절하기 쉽습니다."}},{"@type":"Question","name":"더운 날은 페이스를 얼마나 늦춰야 하나요?","acceptedAnswer":{"@type":"Answer","text":"기온과 이슬점을 화씨로 바꿔 더한 값이 120을 넘으면 늦추기 시작합니다. 130이면 1~2%, 150이면 3~4.5%, 170이면 6~8% 정도이고, 180을 넘으면 페이스 훈련은 쉬는 편이 좋습니다. 경험에서 나온 대략의 규칙이어서 몸 상태에 따라 더 늦춰도 됩니다."}},{"@type":"Question","name":"미세먼지가 나쁜 날도 달려도 되나요?","acceptedAnswer":{"@type":"Answer","text":"나쁨이면 인터벌처럼 숨이 차는 훈련은 미루고 짧고 가볍게만 달리세요. 매우 나쁨이면 실내로 옮기거나 쉬는 편이 좋습니다. 이 쪽의 미세먼지는 예보 모델 값이어서 에어코리아 측정소 값과 함께 보세요."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"러닝 날씨: 오늘 달리기 점수, 옷차림, 좋은 시간","description":"체감 온도, 습기, 바람, 비, 미세먼지, 어두운 시간을 묶은 0~100점 러닝 점수. 지금 입을 옷, 앞으로 24시간 가장 좋은 시간, 이번 주 날별 점수, 더위 페이스 보정까지 한 번에 봅니다.","inLanguage":"ko","url":"https://runjisu.com/running-weather/","applicationCategory":"HealthApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KVJYM39WHC"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-KVJYM39WHC');</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7467932567667059" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../assets/site.css?v=9f785f0520">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="mark" href="../" aria-label="런지수 첫 화면"><b>런지수</b><span>RUNJISU</span></a>
+    <span class="top-tag">정형외과 전문의가 만든 러닝 계산기</span>
+    <button type="button" class="size-tg" id="size-tg" aria-pressed="false" aria-label="글자 크게 보기" title="글자 크게 보기">가<span aria-hidden="true">+</span></button>
+    <button type="button" class="size-tg srch-tg" id="srch-tg" aria-label="사이트 검색" title="사이트 검색" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <nav class="langs" aria-label="Language"><a href="../running-weather/" hreflang="ko" lang="ko" aria-current="true" title="한국어">KO</a><a href="../en/tools/" hreflang="en" lang="en" title="English">EN</a><a href="../ja/tools/" hreflang="ja" lang="ja" title="日本語">JA</a></nav>
+  </div>
+</header>
+<div class="nav-bar">
+  <div class="wrap">
+    <nav class="nav" aria-label="도구">
+      <a href="../" data-nav="home">홈</a>
+      <a href="../pace-chart/" data-nav="goals">목표 페이스</a>
+      <a href="../marathon-schedule/" data-nav="calendar">대회 일정</a>
+      <a href="../news/" data-nav="news">마라톤 뉴스</a>
+      <a href="../training-week/" data-nav="plan">주간 훈련표</a>
+      <a href="../running-injuries/" data-nav="injury">러닝 부상</a>
+      <a href="../running-terms/" data-nav="terms">러닝 용어</a>
+      <a href="../tools/" data-nav="tools" data-also="race log spike shoes heart pace fitage crew gear about" aria-current="page">전체 도구</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap" id="main" tabindex="-1">
+<section class="view" data-view="weather">
+  <nav class="crumb" aria-label="현재 위치"><a href="../">런지수</a> › <a href="../tools/">전체 도구</a> › <span>러닝 날씨</span></nav>
+  <div class="view-head">
+    <h1>러닝 날씨<br><small>지금 달리기 점수, 옷차림, 좋은 시간</small></h1>
+    <p>기온만 보면 놓치는 것들, 체감 온도와 습기, 바람, 비, 미세먼지, 어두운 시간을 한데 묶어 0~100점으로 보여 줍니다. 앞으로 24시간 가운데 가장 달리기 좋은 시간과 이번 주 날별 점수도 함께 봅니다.</p>
+  </div>
+  <section class="panel rw" id="rw" aria-labelledby="rw-h">
+    <div class="wx-head">
+      <h2 id="rw-h">지금 러닝 점수</h2>
+      <div class="wx-pick">
+        <label class="sr" for="rw-city">지역</label>
+        <select id="rw-city"></select>
+        <button type="button" class="btn ghost small" id="rw-here">내 위치</button>
+      </div>
+    </div>
+    <div class="rw-now" id="rw-score" aria-live="polite"><p>불러오는 중…</p></div>
+    <div class="rw-block">
+      <h3>지금 입을 옷</h3>
+      <ul class="rw-outfit" id="rw-outfit"></ul>
+    </div>
+    <div class="rw-block">
+      <h3>앞으로 24시간</h3>
+      <p class="rw-best" id="rw-best"></p>
+      <ol class="rw-hours" id="rw-hours" aria-label="시간별 러닝 점수"></ol>
+    </div>
+    <div class="rw-block">
+      <h3>이번 주 날별 점수</h3>
+      <p class="note">그날 아침 6시부터 밤 9시 사이 가장 좋은 시간의 점수입니다. 사흘 뒤부터는 6시간 간격 예보여서 덜 정확합니다.</p>
+      <ol class="rw-days" id="rw-days"></ol>
+    </div>
+    <div class="rw-block">
+      <h3>더위 페이스 보정</h3>
+      <div id="rw-heat"></div>
+    </div>
+    <p class="note" id="rw-note"></p>
+  </section>
+    <section class="panel prose" aria-labelledby="rw-how-h">
+    <h2 id="rw-how-h">점수는 이렇게 매깁니다</h2>
+    <p>100점에서 시작해 달리기를 힘들게 하거나 위험하게 만드는 것만큼 뺍니다. 85점 이상은 최고, 70점 이상은 좋음, 50점 이상은 보통, 30점 이상은 주의, 그 아래는 미루기입니다.</p>
+    <ul>
+      <li><b>체감 온도:</b> 7~15도는 깎지 않고, 그보다 춥거나 더울수록 1도마다 2.5점씩 뺍니다. 영하 10도 아래와 25도 위는 더 많이 뺍니다.</li>
+      <li><b>습기:</b> 기온이 18도를 넘고 이슬점이 16도를 넘으면 땀이 잘 마르지 않아 이슬점 1도마다 3점을 뺍니다.</li>
+      <li><b>바람:</b> 초속 5m를 넘는 바람은 1m/s마다 4점을 뺍니다.</li>
+      <li><b>비와 눈:</b> 비가 오면 15점에 비의 양만큼 더 빼고, 눈이면 10점을 더 뺍니다. 천둥·번개가 치면 10점 아래로 내립니다.</li>
+      <li><b>미세먼지:</b> 예보가 보통이면 5점, 나쁨이면 30점을 빼고, 매우 나쁨이면 10점 아래로 내립니다.</li>
+      <li><b>어둠:</b> 해가 뜨기 전과 진 뒤에는 8점을 뺍니다. 밝은 옷과 라이트를 챙기세요.</li>
+    </ul>
+    <p class="note">점수는 건강한 성인을 기준으로 한 참고값입니다. 심장이나 호흡기 질환이 있거나 임신 중이라면 점수와 별개로 담당 의사와 상의하세요.</p>
+  </section>
+  <section class="panel" aria-labelledby="rw-wear-h">
+    <h2 id="rw-wear-h">체감 온도별 러닝 옷차림</h2>
+    <p class="note">달리면 몸이 금방 데워지므로 서 있을 때보다 한 단계 가볍게 입습니다. 비가 오면 얇은 방수 재킷과 챙 있는 모자, 어두울 때는 반사띠와 라이트를 더하세요.</p>
+    <div class="tbl-wrap"><table><thead><tr><th scope="col">체감</th><th scope="col">상의</th><th scope="col">하의</th><th scope="col">더 챙길 것</th></tr></thead><tbody><tr><th scope="row">22도 이상</th><td>민소매나 반팔</td><td>반바지</td><td>모자, 선크림, 물</td></tr><tr><th scope="row">15~22도</th><td>반팔</td><td>반바지</td><td>–</td></tr><tr><th scope="row">9~15도</th><td>반팔이나 얇은 긴팔</td><td>반바지</td><td>–</td></tr><tr><th scope="row">3~9도</th><td>긴팔 기능성 티</td><td>반바지나 얇은 타이츠</td><td>얇은 장갑</td></tr><tr><th scope="row">-2~3도</th><td>긴팔 + 얇은 바람막이</td><td>긴 타이츠</td><td>장갑, 귀 덮는 머리띠</td></tr><tr><th scope="row">-8~-2도</th><td>기모 긴팔 + 바람막이</td><td>기모 타이츠</td><td>장갑, 비니, 넥워머</td></tr><tr><th scope="row">-8도 아래</th><td>세 겹(땀 빼는 속옷, 보온층, 바람막이)</td><td>기모 타이츠</td><td>두꺼운 장갑, 비니, 넥워머</td></tr></tbody></table></div>
+  </section>
+  <section class="panel prose" aria-labelledby="rw-safe-h">
+    <h2 id="rw-safe-h">추운 날, 더운 날 안전하게</h2>
+    <p><b>추운 날</b>에는 근육과 힘줄이 굳어 있어 처음 10분을 평소보다 천천히 시작하세요. 얼어붙은 길에서는 보폭을 줄이고, 땀이 식으면 체온이 빨리 떨어지므로 달린 뒤에는 바로 마른 옷으로 갈아입으세요.</p>
+    <p><b>더운 날</b>에는 같은 페이스도 심박이 더 오릅니다. 페이스보다 느낌이나 심박을 기준으로 달리고, 한낮을 피해 이른 아침에 달리세요. 어지럽거나 소름이 돋거나 두통이 오면 바로 멈추고 그늘에서 쉬어야 합니다.</p>
+    <p>더위와 추위가 몸에 어떤 일을 하는지는 <a href="../running-science/heat-and-cold/">러닝 과학: 더위와 추위</a>에 정리했습니다.</p>
+  </section>
+  <section class="panel faq" aria-labelledby="rw-faq-h">
+    <h2 id="rw-faq-h">자주 묻는 질문</h2>
+    <details><summary>러닝 점수는 어떻게 매기나요?</summary><p>100점에서 시작해 체감 온도가 7도보다 낮거나 15도보다 높을수록, 이슬점이 높아 후텁지근할수록, 바람이 초속 5m를 넘을수록, 비나 눈이 올수록, 미세먼지 예보가 나쁠수록, 해가 진 뒤일수록 점수를 뺍니다. 천둥·번개나 미세먼지 매우 나쁨이면 10점 아래로 내립니다.</p></details><details><summary>달리기 가장 좋은 기온은 몇 도인가요?</summary><p>대부분의 러너는 체감 7~15도에서 기록이 가장 잘 나옵니다. 달리기 시작하면 몸에서 열이 많이 나기 때문에 서 있을 때 살짝 쌀쌀한 날이 달리기에는 알맞습니다.</p></details><details><summary>옷은 어떻게 입어야 하나요?</summary><p>서 있을 때보다 10도쯤 따뜻하다고 생각하고 한 단계 가볍게 입으세요. 처음 5분이 살짝 춥게 느껴지면 알맞게 입은 것입니다. 손, 귀, 목은 작은 장비로 따로 가리면 조절하기 쉽습니다.</p></details><details><summary>더운 날은 페이스를 얼마나 늦춰야 하나요?</summary><p>기온과 이슬점을 화씨로 바꿔 더한 값이 120을 넘으면 늦추기 시작합니다. 130이면 1~2%, 150이면 3~4.5%, 170이면 6~8% 정도이고, 180을 넘으면 페이스 훈련은 쉬는 편이 좋습니다. 경험에서 나온 대략의 규칙이어서 몸 상태에 따라 더 늦춰도 됩니다.</p></details><details><summary>미세먼지가 나쁜 날도 달려도 되나요?</summary><p>나쁨이면 인터벌처럼 숨이 차는 훈련은 미루고 짧고 가볍게만 달리세요. 매우 나쁨이면 실내로 옮기거나 쉬는 편이 좋습니다. 이 쪽의 미세먼지는 예보 모델 값이어서 에어코리아 측정소 값과 함께 보세요.</p></details>
+  </section>
+  <nav class="next" aria-label="함께 쓰면 좋은 도구"><a href="../pace-converter/"><b>페이스 변환</b><span>km당 페이스와 시속을 바로 바꿉니다</span><i>열기 →</i></a><a href="../heart-rate-zones/"><b>심박 구간</b><span>더운 날은 페이스보다 심박으로</span><i>열기 →</i></a></nav>
+</section>
+
+</main>
+
+<div class="install-bar" id="install-bar" role="dialog" aria-labelledby="ib-h" hidden>
+  <div><b id="ib-h">런지수를 앱처럼 쓰기</b><span id="ib-text">홈 화면에 추가하면 앱처럼 바로 열리고, 인터넷이 없어도 계산할 수 있습니다.</span></div>
+  <button type="button" class="btn small" id="ib-add">추가</button>
+  <button type="button" class="ib-x" id="ib-close" aria-label="닫기">×</button>
+</div>
+
+<dialog class="srch" id="srch" aria-label="사이트 검색">
+  <form class="srch-box" id="srch-form" role="search">
+    <label class="sr" for="srch-q">검색어</label>
+    <input type="search" id="srch-q" placeholder="글·대회·계산기 찾기" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="ib-x" id="srch-x" aria-label="닫기">×</button>
+  </form>
+  <p class="note" id="srch-note">예: 무릎, 정강이, 서울, 하프, 심박, 신발</p>
+  <ul class="srch-list" id="srch-list"></ul>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <p><b>런지수</b> · 정형외과 전문의가 만든 러닝 계산기</p>
+    <p>이 사이트의 글과 계산 도구의 저작권은 런지수에 있으며, 무단 복제와 재배포를 금합니다. 인용할 때는 출처(런지수, runjisu.com)를 밝혀 주세요.</p>
+    <p>계산 결과는 일반 정보이며 의학적 진단이나 치료를 대신하지 않습니다.</p>
+    <p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <p class="foot-links"><a href="../about/">계산 근거·FAQ</a><a href="../privacy/">개인정보처리방침</a><a href="../terms-of-use/">이용약관</a><a href="mailto:bonedoctor@kakao.com">bonedoctor@kakao.com</a></p>
+    <p><button type="button" class="btn ghost small" id="install" hidden>홈 화면에 앱으로 추가</button></p>
+  </div>
+</footer>
+<nav class="tabbar" aria-label="빠른 이동">
+    <a href="../" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>홈</span></a>
+    <a href="../marathon-schedule/" data-nav="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>대회</span></a>
+    <a href="../news/" data-nav="news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="15.5" rx="2"/><path d="M16.5 8.5h2.5a1.5 1.5 0 0 1 1.5 1.5v8a2 2 0 0 1-2 2H6M7 8.5h6M7 12h6M7 15.5h4"/></svg><span>뉴스</span></a>
+    <a href="../pace-chart/" data-nav="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M18.5 6.5l1.5-1.5"/></svg><span>페이스</span></a>
+    <a href="../running-injuries/" data-nav="injury"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>부상</span></a>
+    <a href="../tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>전체</span></a>
+</nav>
+<script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../","race":"../race-pace/","goals":"../pace-chart/","calendar":"../marathon-schedule/","plan":"../training-week/","log":"../log/","spike":"../long-run-check/","shoes":"../shoe-mileage/","heart":"../heart-rate-zones/","pace":"../pace-converter/","fitage":"../fitness-age/","crew":"../crew-pace-groups/","injury":"../running-injuries/","terms":"../running-terms/","gear":"../gear/","tools":"../tools/","about":"../about/","privacy":"../privacy/","tos":"../terms-of-use/"},"pwa":true,"sw":"../sw.js"};</script>
+<script src="../assets/core.js?v=9f785f0520" defer></script>
+<script src="../assets/app.js?v=9f785f0520" defer></script>
+</body>
+</html>

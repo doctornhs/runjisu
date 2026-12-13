@@ -1036,6 +1036,101 @@ def sci_page(n, a):
             {'@type': 'ListItem', 'position': 3, 'name': a['short'], 'item': url}]})
     return {'path': path, 'body': body, 'lds': lds, 'title': a['title'], 'desc': a['desc']}
 
+# ───────── 러닝 날씨 쪽(한국어만): 지금 점수, 옷차림, 좋은 시간, 이번 주 ─────────
+WEATHER_FAQ = [
+    ('러닝 점수는 어떻게 매기나요?', '100점에서 시작해 체감 온도가 7도보다 낮거나 15도보다 높을수록, 이슬점이 높아 후텁지근할수록, 바람이 초속 5m를 넘을수록, 비나 눈이 올수록, 미세먼지 예보가 나쁠수록, 해가 진 뒤일수록 점수를 뺍니다. 천둥·번개나 미세먼지 매우 나쁨이면 10점 아래로 내립니다.'),
+    ('달리기 가장 좋은 기온은 몇 도인가요?', '대부분의 러너는 체감 7~15도에서 기록이 가장 잘 나옵니다. 달리기 시작하면 몸에서 열이 많이 나기 때문에 서 있을 때 살짝 쌀쌀한 날이 달리기에는 알맞습니다.'),
+    ('옷은 어떻게 입어야 하나요?', '서 있을 때보다 10도쯤 따뜻하다고 생각하고 한 단계 가볍게 입으세요. 처음 5분이 살짝 춥게 느껴지면 알맞게 입은 것입니다. 손, 귀, 목은 작은 장비로 따로 가리면 조절하기 쉽습니다.'),
+    ('더운 날은 페이스를 얼마나 늦춰야 하나요?', '기온과 이슬점을 화씨로 바꿔 더한 값이 120을 넘으면 늦추기 시작합니다. 130이면 1~2%, 150이면 3~4.5%, 170이면 6~8% 정도이고, 180을 넘으면 페이스 훈련은 쉬는 편이 좋습니다. 경험에서 나온 대략의 규칙이어서 몸 상태에 따라 더 늦춰도 됩니다.'),
+    ('미세먼지가 나쁜 날도 달려도 되나요?', '나쁨이면 인터벌처럼 숨이 차는 훈련은 미루고 짧고 가볍게만 달리세요. 매우 나쁨이면 실내로 옮기거나 쉬는 편이 좋습니다. 이 쪽의 미세먼지는 예보 모델 값이어서 에어코리아 측정소 값과 함께 보세요.'),
+]
+
+def weather_page():
+    e = html.escape
+    outfit_rows = [('22도 이상', '민소매나 반팔', '반바지', '모자, 선크림, 물'), ('15~22도', '반팔', '반바지', ''),
+                   ('9~15도', '반팔이나 얇은 긴팔', '반바지', ''), ('3~9도', '긴팔 기능성 티', '반바지나 얇은 타이츠', '얇은 장갑'),
+                   ('-2~3도', '긴팔 + 얇은 바람막이', '긴 타이츠', '장갑, 귀 덮는 머리띠'), ('-8~-2도', '기모 긴팔 + 바람막이', '기모 타이츠', '장갑, 비니, 넥워머'),
+                   ('-8도 아래', '세 겹(땀 빼는 속옷, 보온층, 바람막이)', '기모 타이츠', '두꺼운 장갑, 비니, 넥워머')]
+    trs = ''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d or "–"}</td></tr>' for a, b, c, d in outfit_rows)
+    faq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in WEATHER_FAQ)
+    body = f"""<section class="view" data-view="weather">
+  <nav class="crumb" aria-label="현재 위치"><a href="#home">{e(brand())}</a> › <a href="#tools">전체 도구</a> › <span>러닝 날씨</span></nav>
+  <div class="view-head">
+    <h1>러닝 날씨<br><small>지금 달리기 점수, 옷차림, 좋은 시간</small></h1>
+    <p>기온만 보면 놓치는 것들, 체감 온도와 습기, 바람, 비, 미세먼지, 어두운 시간을 한데 묶어 0~100점으로 보여 줍니다. 앞으로 24시간 가운데 가장 달리기 좋은 시간과 이번 주 날별 점수도 함께 봅니다.</p>
+  </div>
+  <section class="panel rw" id="rw" aria-labelledby="rw-h">
+    <div class="wx-head">
+      <h2 id="rw-h">지금 러닝 점수</h2>
+      <div class="wx-pick">
+        <label class="sr" for="rw-city">지역</label>
+        <select id="rw-city"></select>
+        <button type="button" class="btn ghost small" id="rw-here">내 위치</button>
+      </div>
+    </div>
+    <div class="rw-now" id="rw-score" aria-live="polite"><p>불러오는 중…</p></div>
+    <div class="rw-block">
+      <h3>지금 입을 옷</h3>
+      <ul class="rw-outfit" id="rw-outfit"></ul>
+    </div>
+    <div class="rw-block">
+      <h3>앞으로 24시간</h3>
+      <p class="rw-best" id="rw-best"></p>
+      <ol class="rw-hours" id="rw-hours" aria-label="시간별 러닝 점수"></ol>
+    </div>
+    <div class="rw-block">
+      <h3>이번 주 날별 점수</h3>
+      <p class="note">그날 아침 6시부터 밤 9시 사이 가장 좋은 시간의 점수입니다. 사흘 뒤부터는 6시간 간격 예보여서 덜 정확합니다.</p>
+      <ol class="rw-days" id="rw-days"></ol>
+    </div>
+    <div class="rw-block">
+      <h3>더위 페이스 보정</h3>
+      <div id="rw-heat"></div>
+    </div>
+    <p class="note" id="rw-note"></p>
+  </section>
+  <aside class="ad" data-ad="weather-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+  <section class="panel prose" aria-labelledby="rw-how-h">
+    <h2 id="rw-how-h">점수는 이렇게 매깁니다</h2>
+    <p>100점에서 시작해 달리기를 힘들게 하거나 위험하게 만드는 것만큼 뺍니다. 85점 이상은 최고, 70점 이상은 좋음, 50점 이상은 보통, 30점 이상은 주의, 그 아래는 미루기입니다.</p>
+    <ul>
+      <li><b>체감 온도:</b> 7~15도는 깎지 않고, 그보다 춥거나 더울수록 1도마다 2.5점씩 뺍니다. 영하 10도 아래와 25도 위는 더 많이 뺍니다.</li>
+      <li><b>습기:</b> 기온이 18도를 넘고 이슬점이 16도를 넘으면 땀이 잘 마르지 않아 이슬점 1도마다 3점을 뺍니다.</li>
+      <li><b>바람:</b> 초속 5m를 넘는 바람은 1m/s마다 4점을 뺍니다.</li>
+      <li><b>비와 눈:</b> 비가 오면 15점에 비의 양만큼 더 빼고, 눈이면 10점을 더 뺍니다. 천둥·번개가 치면 10점 아래로 내립니다.</li>
+      <li><b>미세먼지:</b> 예보가 보통이면 5점, 나쁨이면 30점을 빼고, 매우 나쁨이면 10점 아래로 내립니다.</li>
+      <li><b>어둠:</b> 해가 뜨기 전과 진 뒤에는 8점을 뺍니다. 밝은 옷과 라이트를 챙기세요.</li>
+    </ul>
+    <p class="note">점수는 건강한 성인을 기준으로 한 참고값입니다. 심장이나 호흡기 질환이 있거나 임신 중이라면 점수와 별개로 담당 의사와 상의하세요.</p>
+  </section>
+  <section class="panel" aria-labelledby="rw-wear-h">
+    <h2 id="rw-wear-h">체감 온도별 러닝 옷차림</h2>
+    <p class="note">달리면 몸이 금방 데워지므로 서 있을 때보다 한 단계 가볍게 입습니다. 비가 오면 얇은 방수 재킷과 챙 있는 모자, 어두울 때는 반사띠와 라이트를 더하세요.</p>
+    <div class="tbl-wrap"><table><thead><tr><th scope="col">체감</th><th scope="col">상의</th><th scope="col">하의</th><th scope="col">더 챙길 것</th></tr></thead><tbody>{trs}</tbody></table></div>
+  </section>
+  <section class="panel prose" aria-labelledby="rw-safe-h">
+    <h2 id="rw-safe-h">추운 날, 더운 날 안전하게</h2>
+    <p><b>추운 날</b>에는 근육과 힘줄이 굳어 있어 처음 10분을 평소보다 천천히 시작하세요. 얼어붙은 길에서는 보폭을 줄이고, 땀이 식으면 체온이 빨리 떨어지므로 달린 뒤에는 바로 마른 옷으로 갈아입으세요.</p>
+    <p><b>더운 날</b>에는 같은 페이스도 심박이 더 오릅니다. 페이스보다 느낌이나 심박을 기준으로 달리고, 한낮을 피해 이른 아침에 달리세요. 어지럽거나 소름이 돋거나 두통이 오면 바로 멈추고 그늘에서 쉬어야 합니다.</p>
+    <p>더위와 추위가 몸에 어떤 일을 하는지는 <a href="#science/heat-and-cold">러닝 과학: 더위와 추위</a>에 정리했습니다.</p>
+  </section>
+  <section class="panel faq" aria-labelledby="rw-faq-h">
+    <h2 id="rw-faq-h">자주 묻는 질문</h2>
+    {faq}
+  </section>
+  <nav class="next" aria-label="함께 쓰면 좋은 도구"><a href="#pace"><b>페이스 변환</b><span>km당 페이스와 시속을 바로 바꿉니다</span><i>열기 →</i></a><a href="#heart"><b>심박 구간</b><span>더운 날은 페이스보다 심박으로</span><i>열기 →</i></a></nav>
+</section>
+"""
+    title = '러닝 날씨: 오늘 달리기 점수, 옷차림, 좋은 시간'
+    desc = '체감 온도, 습기, 바람, 비, 미세먼지, 어두운 시간을 묶은 0~100점 러닝 점수. 지금 입을 옷, 앞으로 24시간 가장 좋은 시간, 이번 주 날별 점수, 더위 페이스 보정까지 한 번에 봅니다.'
+    lds = [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in WEATHER_FAQ]}]
+    if cfg['siteUrl']:
+        lds.append({'@context': 'https://schema.org', '@type': 'WebApplication', 'name': title, 'description': desc, 'inLanguage': 'ko',
+                    'url': cfg['siteUrl'] + '/running-weather/', 'applicationCategory': 'HealthApplication', 'operatingSystem': 'All',
+                    'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW'}})
+    return {'path': 'running-weather', 'body': body, 'lds': lds, 'title': title, 'desc': desc}
+
 def terms_html():
     e = html.escape; out = []
     for g in TERMS:
@@ -1468,7 +1563,12 @@ def race_major():
             f'    <ul class="hmaj" id="home-majors">{items}</ul>\n')
 
 def hub_html(flags):
-    return render(i18n.tr_html(read(SRC, 'views', '_hub.html'), L()), flags).rstrip()
+    out = render(i18n.tr_html(read(SRC, 'views', '_hub.html'), L()), flags).rstrip()
+    if L() == 'ko' and flags.get('site'):          # 러닝 날씨 쪽은 한국어 사이트에만 있다
+        card = ('<a href="/running-weather/"><b>오늘 몇 시에 달리면 좋을까</b><span>체감 온도, 습기, 바람, 비, 미세먼지를 묶은 러닝 점수와 옷차림, '
+                '앞으로 24시간 좋은 시간을 봅니다.</span><i>러닝 날씨 →</i></a>')
+        out = out.replace('<nav class="next three" aria-label="그 밖의 도구">', '<nav class="next three" aria-label="그 밖의 도구">' + card, 1)
+    return out
 
 RAW_KEYS = ('home_show', 'shorts_home', 'news_home', 'sci_home', 'sci_hub', 'home_hubs', 'rl_hubs', 'rl_up', 'rl_last', 'rl_regions', 'tabbar', 'langs', 'head_extra', 'styles', 'nav', 'views', 'scripts', 'race_fixed', 'race_tba', 'race_reg_rows', 'goal_tables', 'hub', 'race_next', 'race_major', 'terms_html', 'injury_cards')
 
@@ -1757,7 +1857,7 @@ def build_site():
                         f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{gid}');</script>")
         if cfg['adsenseClient']:
             head.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={html.escape(cfg["adsenseClient"])}" crossorigin="anonymous"></script>')
-        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
+        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
         langs = ''.join(
             f'<a href="{(root + lpath(lx) + "/") if lpath(lx) else (root or "./")}" hreflang="{lx}" lang="{lx}"'
             f'{" aria-current=" + chr(34) + "true" + chr(34) if lx == lang else ""} title="{META[lx]["label"]}">{META[lx]["short"]}</a>' for lx in LANGS)
@@ -1813,6 +1913,10 @@ def build_site():
                 t, _, sub = a['title'].partition(':')
                 emit(lang, 'science', sp['path'], sp['title'], sp['desc'], body=sp['body'], lds=sp['lds'], nav='tools', ko_only=True,
                      og=article_og(sp['path'], f'러닝 과학 {n}편', t.strip(), sub.strip()))
+        if lang == 'ko':                             # 러닝 날씨(한국어만)
+            wp = weather_page()
+            emit(lang, 'weather', wp['path'], wp['title'], wp['desc'], body=wp['body'], lds=wp['lds'], nav='tools', ko_only=True,
+                 og=article_og(wp['path'], '러닝 날씨', '오늘 달리기 점수', '옷차림 · 좋은 시간 · 이번 주'))
         if lang == 'ko':                             # 지역별·종목별 대회 쪽(한국어만)
             for g in hub_regions():
                 hp = list_page('region', g)

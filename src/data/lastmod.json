@@ -1,7 +1,7 @@
 {
 "": {
-"d": "2026-12-12",
-"h": "87ee18cf738ca208"
+"d": "2026-12-13",
+"h": "7aedc13c18f99917"
 },
 "about": {
 "d": "2026-12-12",
@@ -16,8 +16,8 @@
 "h": "8da4d4cc7a046d07"
 },
 "en": {
-"d": "2026-12-12",
-"h": "fb8fdce474a390da"
+"d": "2026-12-13",
+"h": "4e1d053e4d763e4c"
 },
 "en/about": {
 "d": "2026-12-12",
@@ -40,16 +40,16 @@
 "h": "6c3bb778e8c4c9a1"
 },
 "en/log": {
-"d": "2026-12-12",
-"h": "2bb6a1e5c9499d8e"
+"d": "2026-12-13",
+"h": "e645bcd988b4522a"
 },
 "en/long-run-check": {
 "d": "2026-12-12",
 "h": "e920426499f4e297"
 },
 "en/marathon-schedule": {
-"d": "2026-12-12",
-"h": "8708244785da4472"
+"d": "2026-12-13",
+"h": "a4e0fe1bbb4cc654"
 },
 "en/marathon-schedule/chuncheon": {
 "d": "2026-12-12",
@@ -200,8 +200,8 @@
 "h": "6175e3ae557064b0"
 },
 "en/pace-converter": {
-"d": "2026-12-12",
-"h": "ed199f585aa20d13"
+"d": "2026-12-13",
+"h": "566f25b54e3b9e4d"
 },
 "en/privacy": {
 "d": "2026-12-12",
@@ -260,8 +260,8 @@
 "h": "15d4b67a87898d7d"
 },
 "en/tools": {
-"d": "2026-12-12",
-"h": "4111a25ad98c782a"
+"d": "2026-12-13",
+"h": "a73d153ecd446fa0"
 },
 "en/training-week": {
 "d": "2026-12-12",
@@ -280,8 +280,8 @@
 "h": "1f60cb8570366a19"
 },
 "ja": {
-"d": "2026-12-12",
-"h": "a89b63d48572ab64"
+"d": "2026-12-13",
+"h": "6b2b3d71e3cc1304"
 },
 "ja/about": {
 "d": "2026-12-12",
@@ -304,16 +304,16 @@
 "h": "13d5ea95a9595b92"
 },
 "ja/log": {
-"d": "2026-12-12",
-"h": "a8cfc9d733179e2a"
+"d": "2026-12-13",
+"h": "3993f07b6bd1c497"
 },
 "ja/long-run-check": {
 "d": "2026-12-12",
 "h": "faec0e75c8d11264"
 },
 "ja/marathon-schedule": {
-"d": "2026-12-12",
-"h": "809fe5e7cc3fc6fd"
+"d": "2026-12-13",
+"h": "949216d307c7fede"
 },
 "ja/marathon-schedule/chuncheon": {
 "d": "2026-12-12",
@@ -464,8 +464,8 @@
 "h": "5837c1c8d3eca09b"
 },
 "ja/pace-converter": {
-"d": "2026-12-12",
-"h": "d7ebd62ff8ceb875"
+"d": "2026-12-13",
+"h": "1c4110f998b5189e"
 },
 "ja/privacy": {
 "d": "2026-12-12",
@@ -524,24 +524,24 @@
 "h": "15c5e321d20d014e"
 },
 "ja/tools": {
-"d": "2026-12-12",
-"h": "865c2478e104cc56"
+"d": "2026-12-13",
+"h": "d3a483d0444d5d65"
 },
 "ja/training-week": {
 "d": "2026-12-12",
 "h": "391e1456a801eb0a"
 },
 "log": {
-"d": "2026-12-12",
-"h": "07cd728f147dc049"
+"d": "2026-12-13",
+"h": "66a280fc844273aa"
 },
 "long-run-check": {
 "d": "2026-12-12",
 "h": "a3331c928c8aafe6"
 },
 "marathon-schedule": {
-"d": "2026-12-12",
-"h": "0ff129aff136e2a4"
+"d": "2026-12-13",
+"h": "786acf4f33014ffc"
 },
 "marathon-schedule/chuncheon": {
 "d": "2026-12-12",
@@ -552,20 +552,20 @@
 "h": "bb92ab72f73d5342"
 },
 "marathon-schedule/distance/10k": {
-"d": "2026-12-12",
-"h": "5c892b5cf393ba82"
+"d": "2026-12-13",
+"h": "af878866305701b6"
 },
 "marathon-schedule/distance/full": {
 "d": "2026-12-12",
 "h": "c15c22b3fc74ce69"
 },
 "marathon-schedule/distance/half": {
-"d": "2026-12-12",
-"h": "c43233e85bbd44a9"
+"d": "2026-12-13",
+"h": "251d4943e62eea6e"
 },
 "marathon-schedule/distance/trail": {
-"d": "2026-12-12",
-"h": "967550d2f30b2ffe"
+"d": "2026-12-13",
+"h": "f6570ca6dace94e2"
 },
 "marathon-schedule/gongju": {
 "d": "2026-12-12",
@@ -616,8 +616,8 @@
 "h": "f23f7201cfc9bb83"
 },
 "marathon-schedule/region/gangwon": {
-"d": "2026-12-12",
-"h": "0c44d4d3b96ff2b9"
+"d": "2026-12-13",
+"h": "f4cdb882a8b4ab5f"
 },
 "marathon-schedule/region/gwangju": {
 "d": "2026-12-12",
@@ -628,16 +628,16 @@
 "h": "de5cb9935b052d05"
 },
 "marathon-schedule/region/gyeonggi": {
-"d": "2026-12-12",
-"h": "9bfbc22ca1b04919"
+"d": "2026-12-13",
+"h": "6eec898e824a6048"
 },
 "marathon-schedule/region/gyeongnam": {
 "d": "2026-12-12",
 "h": "c6d70d7f127025bf"
 },
 "marathon-schedule/region/incheon": {
-"d": "2026-12-12",
-"h": "1fdd5ec782cf3713"
+"d": "2026-12-13",
+"h": "f0265fe36d6cb1ab"
 },
 "marathon-schedule/region/jeju": {
 "d": "2026-12-12",
@@ -652,8 +652,8 @@
 "h": "e4d84a9e63b72c91"
 },
 "marathon-schedule/region/seoul": {
-"d": "2026-12-12",
-"h": "539d3e5ef8590bf1"
+"d": "2026-12-13",
+"h": "aada149784c40551"
 },
 "marathon-schedule/region/ulsan": {
 "d": "2026-12-12",
@@ -780,8 +780,8 @@
 "h": "5bc9300ff321bc6a"
 },
 "pace-converter": {
-"d": "2026-12-12",
-"h": "ac56b9abd721c1f6"
+"d": "2026-12-13",
+"h": "f7b7bcefb1e0074e"
 },
 "privacy": {
 "d": "2026-12-12",
@@ -867,6 +867,10 @@
 "d": "2026-12-12",
 "h": "8f4efc492c6141f3"
 },
+"running-weather": {
+"d": "2026-12-13",
+"h": "ce679b272a172568"
+},
 "shoe-mileage": {
 "d": "2026-12-12",
 "h": "c7d0c0186a55a6bc"
@@ -876,8 +880,8 @@
 "h": "79a958953ce03299"
 },
 "tools": {
-"d": "2026-12-12",
-"h": "c4324a3f53584809"
+"d": "2026-12-13",
+"h": "a771679fdf3e0ec1"
 },
 "training-week": {
 "d": "2026-12-12",

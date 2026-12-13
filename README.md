@@ -59,7 +59,7 @@
 }
 ```
 
-- 광고 자리 이름: 계산기 화면 `home-1`, `calendar-1`, `race-1`, `plan-1`, `spike-1`, `shoes-1`, `fitage-1`, `gear-1`, `crew-1`, 글 화면 `column-1`, `science-0`(목록)·`science-1`(글), `news-0`·`news-1`, `injurypage-1`, `racepage-1`, `racehub-1`, `goalpage-1`. 한 쪽에 광고 자리는 하나입니다.
+- 광고 자리 이름: 계산기 화면 `home-1`, `calendar-1`, `race-1`, `plan-1`, `spike-1`, `shoes-1`, `fitage-1`, `gear-1`, `crew-1`, 글 화면 `column-1`, `science-0`(목록)·`science-1`(글), 러닝 날씨 `weather-1`, `news-0`·`news-1`, `injurypage-1`, `racepage-1`, `racehub-1`, `goalpage-1`. 한 쪽에 광고 자리는 하나입니다.
 - 광고 단위 번호가 없는 자리는 배포본에서 아예 빠집니다. 번호가 있어도 애드센스가 광고를 채우지 못하면(`data-ad-status="unfilled"`) 자리가 접혀 빈칸이 남지 않습니다.
 - **승인 뒤 켜는 법**: 애드센스 → 광고 → 광고 단위 기준 → 디스플레이 광고(반응형)를 하나 만들고, 코드의 `data-ad-slot` 숫자를 `adSlotDefault`에 넣고 다시 빌드해 푸시합니다. 자동 광고는 애드센스 화면에서 따로 켜고 끕니다(머리 코드는 이미 들어 있습니다).
 - 제휴 링크 이름: `cushion`, `stability`, `racing`, `watch`, `roller`, `race`. 하나라도 넣으면 장비 가이드와 바닥글에 쿠팡 파트너스 대가 문구가 나타납니다.

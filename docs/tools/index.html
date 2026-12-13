@@ -34,7 +34,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="../assets/site.css?v=cc9c2d5342">
+<link rel="stylesheet" href="../assets/site.css?v=9f785f0520">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -69,6 +69,11 @@
     <h1>전체 도구</h1>
     <p>런지수의 계산기와 안내를 한곳에 모았습니다. 가입 없이 쓰고, 입력한 값은 내 기기에만 저장됩니다.</p>
   </div>
+  <div class="tool-find">
+    <label class="sr" for="tool-q">도구 찾기</label>
+    <input type="search" id="tool-q" placeholder="찾는 도구 이름, 예: 페이스, 심박, 신발" autocomplete="off" enterkeyhint="search">
+    <p class="note" id="tool-none" hidden>맞는 도구가 없습니다. 다른 말로 찾아보세요.</p>
+  </div>
   <section class="hub" aria-label="도구 모음">
     <h2 class="sr">도구 모음</h2>
     <div class="hub-group">
@@ -92,7 +97,7 @@
     </div>
     <div class="hub-group">
       <h3>달리기 너머</h3>
-      <nav class="next three" aria-label="그 밖의 도구">
+      <nav class="next three" aria-label="그 밖의 도구"><a href="/running-weather/"><b>오늘 몇 시에 달리면 좋을까</b><span>체감 온도, 습기, 바람, 비, 미세먼지를 묶은 러닝 점수와 옷차림, 앞으로 24시간 좋은 시간을 봅니다.</span><i>러닝 날씨 →</i></a>
         <a href="../heart-rate-zones/"><b>시계에 뜬 심박은 어느 강도일까</b><span>나이나 최대심박으로 강도별 심박 범위를 계산합니다.</span><i>심박 존 →</i></a>
         <a href="../fitness-age/"><b>내 체력은 몇 살일까</b><span>달리기 기록이 없어도 12분 달리기나 1.6km 걷기로 알 수 있습니다.</span><i>체력 나이 →</i></a>
         <a href="../pace-converter/"><b>러닝머신 10km/h는 km당 몇 분?</b><span>속도와 페이스, 거리별 완주 기록을 서로 바꿉니다.</span><i>페이스 변환 →</i></a>
@@ -158,7 +163,7 @@
     <a href="../tools/" data-nav="tools" data-also="race plan log spike shoes heart pace fitage crew terms gear about" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>전체</span></a>
 </nav>
 <script>window.SITE={"mode":"site","lang":"ko","brand":"런지수","siteUrl":"https://runjisu.com","partnerLinks":{"cushion":"https://link.coupang.com/a/iT2yegc7YO","stability":"https://link.coupang.com/a/iT2Ai7Oz8K","racing":"https://link.coupang.com/a/iT2BBMJvLo","watch":"https://link.coupang.com/a/iT2DPhuQ3w","roller":"https://link.coupang.com/a/iT2Fc04y0i","race":"https://link.coupang.com/a/iT2F5Gg54C","gel":"https://link.coupang.com/a/i1rkV1XF0e","socks":"https://link.coupang.com/a/i1rnGKWIuG","belt":"https://link.coupang.com/a/i1rrMPo21Y","cap":"https://link.coupang.com/a/i1rufrbPEW"},"paths":{"home":"../","race":"../race-pace/","goals":"../pace-chart/","calendar":"../marathon-schedule/","plan":"../training-week/","log":"../log/","spike":"../long-run-check/","shoes":"../shoe-mileage/","heart":"../heart-rate-zones/","pace":"../pace-converter/","fitage":"../fitness-age/","crew":"../crew-pace-groups/","injury":"../running-injuries/","terms":"../running-terms/","gear":"../gear/","tools":"../tools/","about":"../about/","privacy":"../privacy/","tos":"../terms-of-use/"},"pwa":true,"sw":"../sw.js"};</script>
-<script src="../assets/core.js?v=cc9c2d5342" defer></script>
-<script src="../assets/app.js?v=cc9c2d5342" defer></script>
+<script src="../assets/core.js?v=9f785f0520" defer></script>
+<script src="../assets/app.js?v=9f785f0520" defer></script>
 </body>
 </html>

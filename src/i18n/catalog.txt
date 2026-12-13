@@ -288,6 +288,11 @@
 §55e0a6c [view:log] <span class="big" id="lg-cap">–</span><span class="cap">다음 장거리 권장 상한(최장 거리 + 10%)</span>
 §2596a10 [view:log] 막대는 월요일부터 일요일까지 한 주 동안 달린 거리(km)입니다. 아래 날짜는 그 주의 월요일입니다.
 §63f7198 [view:log] <span>이번에 달릴 거리가 상한을 넘는다면</span><a href="#spike">거리 급증 체크 →</a>
+§682f663 [view:log] 쌓인 거리
+§3ca2c40 [view:log] <span class="big" id="ly-total">–</span><span class="cap">지금까지 달린 거리</span>
+§0a6da93 [view:log] <span class="big" id="ly-streak">–</span><span class="cap" id="ly-streak-cap">몇 주째 이어 달리는지</span>
+§3591c09 [view:log] <span class="big" id="ly-year">–</span><span class="cap" id="ly-year-cap">올해</span>
+§bc52dc6 [view:log] 최근 26주 동안 달린 날입니다. 한 칸이 하루이고 진할수록 많이 달린 날입니다.
 §364bb21 [view:log] 기록 추가
 §5caa75a [view:log] 날짜
 §8e04155 [view:log] 거리
@@ -309,13 +314,19 @@
 §d0db467 [view:log] 걸린 시간 (선택)
 §8e76976 [view:log] 신발을 고르면 그 신발의 누적 거리에 더해집니다.
 §9e9a7c5 [view:log] 최근 8주 주간 거리
+§0d7a14d [view:log] 누적 거리 이정표
+§35be82d [view:log] 최근 26주 달린 날
 §58a0abc [view:pace] 페이스와 속도 바꾸기
 §2f9595c [view:pace] 러닝머신 속도를 km당 페이스로, 페이스를 거리별 완주 기록으로 바꿉니다. 어느 칸을 고쳐도 나머지가 따라 바뀝니다.
 §0ffcd1e [view:pace] 러닝머신 속도
+§e076ce2 [view:pace] 속도 조절
 §4dfb6c0 [view:pace] 러닝머신은 바람 저항이 없어 같은 속도라도 조금 쉽게 느껴집니다. 경사를 1%로 두는 방법이 널리 쓰입니다.
 §8bb3b68 [view:pace] 이 페이스로 끝까지 달리면
 §65b2fd9 [view:pace] <span>목표 기록에서 거꾸로 구간표를 뽑으려면</span><a href="#race">대회 계획 →</a>
 §3104ee5 [view:pace] 1km 페이스
+§7a90e17 [view:pace] 0.1km/h 느리게
+§ea2dc7e [view:pace] 0.1km/h 빠르게
+§541f818 [view:pace] 자주 쓰는 속도
 §139df54 [view:plan] 이번 주<br>훈련표 짜기
 §6fdcbb6 [view:plan] 주간 거리와 달리는 날 수, 목표를 고르면 요일별 훈련과 내 페이스를 채워 드립니다. 강도 훈련 분량은 다니엘스가 제시한 한 회 상한 안에서 잡습니다.
 §39e47a3 [view:plan] 이번 주에 달릴 거리
@@ -439,6 +450,9 @@
 §1231cb2 [view:terms] 예: LSD, 빌드업, 서브4
 §8be43c4 [view:tools] 전체 도구
 §66fce1a [view:tools] {{brand}}의 계산기와 안내를 한곳에 모았습니다. 가입 없이 쓰고, 입력한 값은 내 기기에만 저장됩니다.
+§c8d726f [view:tools] 도구 찾기
+§4efb029 [view:tools] 맞는 도구가 없습니다. 다른 말로 찾아보세요.
+§85ed788 [view:tools] 찾는 도구 이름, 예: 페이스, 심박, 신발
 §3b9e30d [view:tos] 이용약관
 §5305c7e [view:tos] {{brand:는}} 러닝 계산기와 대회 일정, 부상 안내를 무료로 제공하는 정보 사이트입니다. 사이트를 이용하면 아래 내용에 동의한 것으로 봅니다.
 §3b01b66 [view:tos] 1. 제공하는 정보의 성격
@@ -500,6 +514,41 @@
 §5ed2015 [core.js] 소나기
 §d60d02b [core.js] 뇌우
 §d04f1bf [core.js] 멤버
+§63d8d06 [core.js] 미루기
+§33f3118 [core.js] 주의
+§d45df3e [core.js] 최고
+§60e03d4 [core.js] 매우 추움
+§b59694e [core.js] 추움
+§fcaa9fc [core.js] 무더위
+§5cb878d [core.js] 더움
+§4761867 [core.js] 후텁지근함
+§2ce50be [core.js] 강한 바람
+§b059f60 [core.js] 천둥·번개
+§43b7b5a [core.js] 미세먼지 나쁨
+§8695999 [core.js] 미세먼지 매우 나쁨
+§14eace5 [core.js] 민소매나 반팔
+§4eb2e89 [core.js] 반바지
+§be8a791 [core.js] 물
+§cd02fa6 [core.js] 챙 있는 모자
+§39c8b21 [core.js] 선크림
+§db4a15c [core.js] 반팔
+§5259c33 [core.js] 반팔이나 얇은 긴팔
+§e4cf70b [core.js] 긴팔 기능성 티
+§e8029e1 [core.js] 반바지나 얇은 긴 타이츠
+§ee5306b [core.js] 얇은 장갑
+§4a52a46 [core.js] 긴팔 기능성 티 + 얇은 바람막이
+§0541012 [core.js] 긴 타이츠
+§01df336 [core.js] 장갑
+§023aaf7 [core.js] 귀를 덮는 머리띠
+§1d97122 [core.js] 기모 긴팔 + 바람막이
+§45cb111 [core.js] 기모 타이츠
+§e742b4b [core.js] 비니
+§7e9d55f [core.js] 넥워머
+§7a04dda [core.js] 세 겹: 땀 빼는 속옷, 보온층, 바람막이
+§c1fe317 [core.js] 두꺼운 장갑
+§0db4d5e [core.js] 얇은 방수 재킷
+§ae5f887 [core.js] 바람막이
+§ab72cdf [core.js] 밝은 옷이나 반사띠, 라이트
 §a1a321f [core.js] 천둥·번개가 치는 날씨입니다. 야외 달리기는 그친 뒤로 미루세요.
 §b1865e8 [core.js] 미세먼지가 매우 나쁩니다. 오늘 달리기는 실내로 옮기거나 쉬는 편이 좋습니다.
 §4e0a5e0 [core.js] 미세먼지가 나쁩니다. 인터벌 같은 강한 훈련은 미루고, 달린다면 짧고 가볍게 하세요.
@@ -639,6 +688,23 @@
 §3e92ce1 [app.js] ">신발 추가 →</a>
 §12dcd23 [app.js] 이번 주 지금까지 · 지난주
 §1b091b9 [app.js] <button type="button" class="btn ghost small" data-act="del">삭제</button>
+§47d3616 [app.js] <small>주</small>
+§e1ef2b7 [app.js] 주마다 한 번 이상 달린 주, 이번 주 포함
+§8a09139 [app.js] 이번 주에 달리면
+§18d789e [app.js] 주째가 됩니다
+§5093289 [app.js] 이번 주에 한 번 달리면 1주째
+§905f91e [app.js] 년,
+§4fafca2 [app.js] 번 달림 ·
+§6420b20 [app.js] 일 달림
+§459ffb4 [app.js] <p>다음 이정표 <b>
+§6f19af9 [app.js] km</b>까지 <b>
+§b7b441b [app.js] km</b> 남았습니다.</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="
+§cbf90c2 [app.js] " aria-label="다음 이정표까지"><span class="band" style="left:0;width:
+§4294718 [app.js] <p>준비한 이정표를 모두 지났습니다. 대단합니다.</p>
+§fcfb8b8 [app.js] 올해 가장 길게 달린 날은
+§cac2fe3 [app.js] 가장 많이 달린 주는
+§a2324db [app.js] 에 시작한 주,
+§656ab2a [app.js] 예시 기록입니다.
 §529624f [app.js] 날짜를 골라 주세요.
 §065f89d [app.js] 오늘 이후 날짜는 기록할 수 없습니다.
 §0a08c7c [app.js] 거리는 0.1km에서 200km 사이로 입력해 주세요.
@@ -761,6 +827,8 @@
 §8cd4f83 [app.js] 일출
 §613dcff [app.js] 일몰
 §6aff186 [app.js] <li>기온을 불러오지 못했습니다. <button type="button" class="linkish" data-wx-retry>다시 불러오기</button></li>
+§f6ab55f [app.js] <span>지금 러닝 점수
+§7c57bd1 [app.js] </span><i>좋은 시간·옷차림 보기 →</i></a>
 §2f8d815 [app.js] 추운 날 달리기, 무엇이 달라질까
 §22d99d6 [app.js] 더운 날 달리기, 무엇이 달라질까
 §2ffcbcd [app.js] 미세먼지
@@ -779,6 +847,52 @@
 §af2dd61 [app.js] 오류:
 §340e2ef [app.js] <li>불러오는 중…</li>
 §7635d93 [app.js] 위치를 가져오지 못했습니다
+§af89abf [app.js] 날씨 <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" target="_blank" rel="noopener">노르웨이 기상청(MET Norway)</a> 예보(CC BY 4.0)
+§4a7c351 [app.js] 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> 예보
+§579c4a9 [app.js] · 미세먼지 CAMS 예보(<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>), 측정소 실측과 다를 수 있습니다 · 일출·일몰은 계산값
+§69f5d39 [app.js] °</b> 체감
+§b834145 [app.js] <ul class="wx-facts"><li>습도<b>
+§e1c9d6c [app.js] </b></li><li>바람<b>
+§39b74c2 [app.js] m/s</b></li><li>비<b>
+§0154baf [app.js] <li>일출<b>
+§474cb54 [app.js] </b></li><li>일몰<b>
+§c42843f [app.js] 점수를 깎은 것:
+§9c5c89f [app.js] 점수를 크게 깎는 요인이 없습니다.
+§c438a26 [app.js] <li><i>상의</i><b>
+§b2eceed [app.js] </b></li><li><i>하의</i><b>
+§bdf8b45 [app.js] <li><i>챙길 것</i><b>
+§3710421 [app.js] <li>기온을 불러오지 못했습니다.</li>
+§05793c2 [app.js] 가장 좋은 시간은 <b>
+§ad95f2b [app.js] 내일
+§1f52989 [app.js] 시</b>, <span class="rw-badge" data-lv="
+§a7762a2 [app.js] 시
+§d3ce2d2 [app.js] 점
+§b344e4d [app.js] , 체감
+§e63c57a [app.js] 0시<br>
+§fa7653d [app.js] 요일</small></span>
+§49820a4 [app.js] 시 무렵
+§7022bdc [app.js] <em>이번 주 최고</em>
+§3af1fab [app.js] · 비
+§49df59d [app.js] <p>기온 자료가 없어 계산하지 못했습니다.</p>
+§62ef5e7 [app.js] <p class="rw-heat-warn">오늘 가장 더운 때(
+§6be539d [app.js] 시) 기온과 이슬점을 화씨로 더하면 <b>
+§1784038 [app.js] </b>입니다. 이 정도면 페이스를 맞추는 훈련은 쉬고, 달리더라도 짧고 가볍게, 시원한 시간에 하세요.</p>
+§1f1244f [app.js] <p>오늘 가장 더운 때도 기온과 이슬점의 화씨 합이 <b>
+§f53dd4f [app.js] </b>로 낮아 더위 때문에 페이스를 늦출 필요는 없습니다. 추운 날에는 처음 10분을 천천히 시작해 몸을 데우세요.</p>
+§242034b [app.js] <p>오늘 가장 더운 때 기온과 이슬점의 화씨 합은 <b>
+§3ec68ea [app.js] </b>입니다. 이럴 때는 페이스를 <b>
+§ab52190 [app.js] %</b> 늦추는 편이 안전합니다.</p>
+§5568855 [app.js] <ul class="rw-paces"><li><i>쉬운 달리기</i><b>
+§bf5dc09 [app.js] <li><i>마라톤 페이스</i><b>
+§08d7d98 [app.js] <li><i>역치 페이스</i><b>
+§20330d7 [app.js] , 예시 기록
+§ae93f83 [app.js] )로 계산했습니다. <a href="
+§32939d3 [app.js] 기준 ·
+§366349a [app.js] · 미세먼지 예보를 불러오지 못해 점수에 넣지 않았습니다
+§ef0f13b [app.js] <button type="button" class="linkish" data-rw-retry>다시 불러오기</button></p>
+§bf664ca [app.js] 이 브라우저에서는 날씨를 불러올 수 없습니다.
+§b8c339f [app.js] <p>불러오는 중…</p>
+§9f08f16 [app.js] 날씨를 불러오지 못했습니다.
 §0bb5626 [app.js] 개 대회
 §7a6d68f [app.js] · 2026년 개최일 기준
 §86464f7 [app.js] 검색 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.
