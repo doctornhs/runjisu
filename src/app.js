@@ -689,7 +689,7 @@
       const y = Core.logSummary(runs, today(), 26), yr = today().slice(0, 4);
       $('#ly-total').innerHTML = km1(y.total) + '<small>km</small>';
       $('#ly-streak').innerHTML = y.streak + '<small>주</small>';
-      $('#ly-streak-cap').textContent = y.streak ? (y.thisWeek ? '주마다 한 번 이상 달린 주, 이번 주 포함' : `이번 주에 달리면 ${y.streak + 1}주째가 됩니다`) : '이번 주에 한 번 달리면 1주째';
+      $('#ly-streak-cap').textContent = y.streak ? (y.thisWeek ? '이번 주까지 한 주도 빠짐없이 달렸습니다' : `이번 주에 달리면 ${y.streak + 1}주째가 됩니다`) : '이번 주에 한 번 달리면 1주째';
       $('#ly-year').innerHTML = km1(y.year.km) + '<small>km</small>';
       $('#ly-year-cap').textContent = `${yr}년, ${y.year.runs}번 달림 · ${y.year.days}일 달림`;
       $('#ly-next').innerHTML = y.next ? `<p>다음 이정표 <b>${y.next}km</b>까지 <b>${km1(y.toNext)}km</b> 남았습니다.</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${y.pct}" aria-label="다음 이정표까지"><span class="band" style="left:0;width:${y.pct}%;background:var(--accent)"></span></div>`
@@ -1120,7 +1120,7 @@
         ws.hidden = !ok;
         if (ok) {
           const lv = k => { const g = a && Core.pmGrade(k, a[k]); return g ? g.level : -1; };
-          const hr = new Date().getHours(), sc = Core.runScore({ t: n.t, feels: n.feels, dp: Core.dewPoint(n.t, n.hum), wind: n.wind, code: n.code,
+          const hr = Core.kst(Date.now()).hour, sc = Core.runScore({ t: n.t, feels: n.feels, dp: Core.dewPoint(n.t, n.hum), wind: n.wind, code: n.code,
             pm: Math.max(lv('pm10'), lv('pm25')), night: Core.isDark(hr, n.rise !== '–' ? n.rise : '', n.set !== '–' ? n.set : '') });
           ws.dataset.lv = sc.level;
           ws.innerHTML = `<a href="/running-weather/"><span class="rw-badge" data-lv="${sc.level}"><b>${sc.score}</b>${sc.label}</span>`
@@ -1287,7 +1287,7 @@
       $('#rw-hours').innerHTML = next.map(h => `<li class="${h === best ? 'best' : ''}" data-lv="${h.sc.level}" title="${h.k.hour}시 ${h.sc.score}점 ${h.sc.label}, 체감 ${one(h.feels)}°">`
         + `<span class="rw-bar"><i style="height:${Math.max(6, h.sc.score)}%"></i></span><b>${h.sc.score}</b><small>${h.k.hour === 0 ? '0시<br>' + dayName(h.k.date).wd : h.k.hour + '시'}</small></li>`).join('');
 
-      const days = Core.dayScores(hours, d => (air && Number.isFinite(air.byDay[d]) ? air.byDay[d] : -1), sun).slice(0, 7);
+      const days = Core.dayScores(hours.filter(h => h.at >= now - 3600000), d => (air && Number.isFinite(air.byDay[d]) ? air.byDay[d] : -1), sun).slice(0, 7);
       const top = days.reduce((a, b) => (b.best.score > a.best.score ? b : a), days[0]);
       $('#rw-days').innerHTML = days.map(d => { const n = dayName(d.date);
         return `<li data-lv="${d.best.level}"${d === top ? ' class="top"' : ''}><span class="rw-d"><b>${n.top}</b><small>${n.wd}요일</small></span>`
@@ -1308,8 +1308,8 @@
         + `<p class="note">${esc(BRAND)} ${c.idx.toFixed(1)}(${esc(c.basis)} 기준${c.example ? ', 예시 기록' : ''})로 계산했습니다. <a href="${href('home')}">${c.example ? '내 기록 넣기' : '기록 바꾸기'} →</a></p>`;
       $('#rw-heat').innerHTML = ht;
 
-      const d = new Date(at);
-      note.innerHTML = `${p.name} · ${pad(d.getHours())}:${pad(d.getMinutes())} 기준 · ${wx.src === 'met' ? SRC_MET : SRC_OM}${air ? SRC_AQ : ' · 미세먼지 예보를 불러오지 못해 점수에 넣지 않았습니다'}`;
+      const d = new Date(at + 9 * 3600000);
+      note.innerHTML = `${p.name} · ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} 기준 · ${wx.src === 'met' ? SRC_MET : SRC_OM}${air ? SRC_AQ : ' · 미세먼지 예보를 불러오지 못해 점수에 넣지 않았습니다'}`;
       box.dataset.state = 'ok';
     }
     function fail(msg) {
@@ -1359,7 +1359,8 @@
       cards.forEach(a => { const on = !v || a.dataset.find.indexOf(v) >= 0; a.hidden = !on; if (on) hit++; });
       $$('.next', view).forEach(g => { g.hidden = !!v && !$$('a', g).some(a => !a.hidden); });
       $$('.hub-group', view).forEach(g => { g.hidden = !!v && !$$('a', g).some(a => !a.hidden); });
-      $$('section.panel', view).forEach(g => { const nav = $('.next', g); if (nav) g.hidden = nav.hidden; });
+      // 찾는 동안에는 도구 카드가 없는 칸(상황별 안내, 자주 묻는 질문)을 접는다
+      Array.from(view.children).forEach(g => { if (g.matches('.view-head, .tool-find')) return; g.hidden = !!v && !$$('.next a', g).some(a => !a.hidden); });
       none.hidden = !v || hit > 0;
     });
   })();

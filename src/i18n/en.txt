@@ -1346,7 +1346,6 @@
 §0d7a14d Total distance milestones
 §35be82d Days run in the last 26 weeks
 §47d3616 <small>wk</small>
-§e1ef2b7 Weeks with at least one run, including this week
 §8a09139 Run this week to make it
 §18d789e weeks in a row
 §5093289 Run once this week to start a streak
@@ -1369,3 +1368,4 @@
 §c8d726f Find a tool
 §4efb029 No matching tool. Try another word.
 §85ed788 Tool name, e.g. pace, heart rate, shoes
+§507e8b9 No missed week, including this one

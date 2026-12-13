@@ -689,7 +689,7 @@
 §12dcd23 [app.js] 이번 주 지금까지 · 지난주
 §1b091b9 [app.js] <button type="button" class="btn ghost small" data-act="del">삭제</button>
 §47d3616 [app.js] <small>주</small>
-§e1ef2b7 [app.js] 주마다 한 번 이상 달린 주, 이번 주 포함
+§507e8b9 [app.js] 이번 주까지 한 주도 빠짐없이 달렸습니다
 §8a09139 [app.js] 이번 주에 달리면
 §18d789e [app.js] 주째가 됩니다
 §5093289 [app.js] 이번 주에 한 번 달리면 1주째
