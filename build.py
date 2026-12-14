@@ -901,6 +901,9 @@ INJ_SCI = {
     'achilles-tendinopathy': ['training-adaptation', 'running-economy'],
     'hamstring-strain': ['training-intensities', 'running-economy'],
     'ankle-sprain': ['training-adaptation'],
+    'knee-osteoarthritis': ['training-adaptation', 'running-economy'],
+    'meniscus-tear': ['training-adaptation'],
+    'gluteal-tendinopathy': ['training-adaptation', 'training-intensities'],
 }
 
 def read_panel(keys, title, hid):
@@ -1259,6 +1262,8 @@ def view_lds(vid):
 def injury_cards(site):
     e = html.escape; out = []
     for x in INJURIES:
+        if x.get('ko_only') and L() != 'ko':     # 한국어로만 쓴 부상 글은 영어·일본어판 목록에서 뺀다
+            continue
         inner = f'<span class="where">{e(T(x["area"]))} · {e(T(x["where"]))}</span><b>{e(T(x["name"]))}</b><span>{e(T(x["tail"]))}</span>'
         out.append(f'    <a class="inj" href="{x["slug"]}/">{inner}<i>{e(T("증상과 대처 보기"))} →</i></a>' if site else f'    <div class="inj">{inner}</div>')
     return '\n'.join(out)
@@ -1667,7 +1672,7 @@ def i18n_catalog():
         keys.append(('terms', g['group']))
         for t in g['items']:
             keys += [('terms', t['t']), ('terms', t['d'])] + ([('terms', t['toLabel'])] if t.get('toLabel') else [])
-    for x in INJURIES:
+    for x in (y for y in INJURIES if not y.get('ko_only')):
         keys += [('injury', x[k]) for k in ('name', 'alias', 'area', 'where', 'tail', 'lead') if x.get(k)]
         keys += [('injury', t) for k in ('feel', 'why', 'do', 'see') for t in x[k]]
     for r in RACE_DATA['races']:
@@ -1933,9 +1938,10 @@ def build_site():
             rp = race_page(r, [majors[(i + k) % len(majors)] for k in (1, 2, 3)])
             emit(lang, 'race-page', rp['path'], rp['title'], rp['desc'], body=rp['body'], lds=rp['lds'], nav='calendar', og=rp['og'],
                  noindex=not r.get('course'))      # 코스 설명이 아직 없는 대회 쪽은 검색 제외
-        for i, x in enumerate(INJURIES):             # 부상별 쪽
-            ip = injury_page(x, [INJURIES[(i + k) % len(INJURIES)] for k in (1, 2)])
-            emit(lang, 'injury-page', ip['path'], ip['title'], ip['desc'], body=ip['body'], lds=ip['lds'], nav='injury',
+        inj = [y for y in INJURIES if lang == 'ko' or not y.get('ko_only')]
+        for i, x in enumerate(inj):                  # 부상별 쪽(한국어로만 쓴 글은 한국어판에만)
+            ip = injury_page(x, [inj[(i + k) % len(inj)] for k in (1, 2)])
+            emit(lang, 'injury-page', ip['path'], ip['title'], ip['desc'], body=ip['body'], lds=ip['lds'], nav='injury', ko_only=bool(x.get('ko_only')),
                  og=article_og(ip['path'], '러닝 부상', x['name'], x['tail']) if lang == 'ko' else None)
     CUR['lang'] = 'ko'
 

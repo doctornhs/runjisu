@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://runjisu.com/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://runjisu.com/race-pace/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://runjisu.com/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/race-pace/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://runjisu.com/pace-chart/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://runjisu.com/marathon-schedule/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://runjisu.com/training-week/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://runjisu.com/training-week/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://runjisu.com/log/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://runjisu.com/long-run-check/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://runjisu.com/shoe-mileage/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://runjisu.com/heart-rate-zones/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://runjisu.com/pace-converter/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://runjisu.com/fitness-age/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://runjisu.com/crew-pace-groups/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://runjisu.com/running-injuries/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://runjisu.com/long-run-check/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/shoe-mileage/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/heart-rate-zones/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/pace-converter/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/fitness-age/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/crew-pace-groups/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/running-injuries/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://runjisu.com/running-terms/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://runjisu.com/gear/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://runjisu.com/tools/</loc><lastmod>2026-12-13</lastmod></url>
@@ -48,4 +48,7 @@
   <url><loc>https://runjisu.com/running-injuries/achilles-tendinopathy/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://runjisu.com/running-injuries/hamstring-strain/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://runjisu.com/running-injuries/ankle-sprain/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/running-injuries/knee-osteoarthritis/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/running-injuries/meniscus-tear/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://runjisu.com/running-injuries/gluteal-tendinopathy/</loc><lastmod>2026-12-15</lastmod></url>
 </urlset>
