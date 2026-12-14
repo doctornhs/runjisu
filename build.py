@@ -28,7 +28,7 @@ cfg = {
     'brand': '런지수', 'brandLatin': 'RUNJISU', 'siteUrl': '', 'contactEmail': '',
     'indexNowKey': '', 'ga4Id': '', 'adsenseClient': '', 'adSlots': {}, 'adSlotDefault': '', 'partnerLinks': {}, 'privacyDate': '2026-11-12', 'adfit': {}, 'termsDate': '2026-11-21',
     'googleVerification': '', 'naverVerification': '',
-    'indexTranslations': True, 'indexGoalPages': True,
+    'indexTranslations': True, 'indexGoalPages': True, 'indexNewsHub': True,
 }
 cfg.update(json.loads(read(ROOT, 'site.config.json')))
 cfg['siteUrl'] = cfg['siteUrl'].rstrip('/')
@@ -1157,6 +1157,10 @@ def guide_html(vid):
     out += [f'    <p>{e(x)}</p>\n' for x in g.get('p', [])]
     if g.get('points'):
         out.append('    <h3>알아 둘 점</h3>\n    <ul>' + ''.join(f'<li>{e(x)}</li>' for x in g['points']) + '</ul>\n')
+    for k, sec in enumerate(g.get('sections', [])):   # 부상 글 보강: 헷갈리는 통증, 복귀 단계 같은 소제목 묶음
+        tag = 'ol' if sec.get('ol') else 'ul'
+        out.append(f'    <h3 id="gd-{vid}-s{k}">{e(sec["h"])}</h3>\n' + ''.join(f'    <p>{e(x)}</p>\n' for x in sec.get('p', []))
+                   + (f'    <{tag}>' + ''.join(f'<li><b>{e(b)}</b> {e(t)}</li>' if b else f'<li>{e(t)}</li>' for b, t in sec['items']) + f'</{tag}>\n' if sec.get('items') else ''))
     if g.get('links'):
         out.append('    <p class="guide-links">' + ''.join(f'<a href="#{v}">{e(t)} →</a>' for v, t in g['links']) + '</p>\n')
     if g.get('h'):
@@ -1893,7 +1897,8 @@ def build_site():
         majors = sorted(RACE_DATA['races'], key=lambda r: r.get('date') or ('9' + (r.get('last') or '')))
         if lang == 'ko':                             # 마라톤 뉴스(한국어만)
             npg = news_index()
-            emit(lang, 'news', npg['path'], npg['title'], npg['desc'], body=npg['body'], lds=npg['lds'], nav='news', ko_only=True)
+            emit(lang, 'news', npg['path'], npg['title'], npg['desc'], body=npg['body'], lds=npg['lds'], nav='news', ko_only=True,
+                 noindex=not cfg['indexNewsHub'])   # 다른 매체 기사 요약 목록이라 애드센스 재심사 동안 검색 제외
             for x in (y for y in NEWS['items'] if y['kind'] == 'brief'):
                 npg = news_page(x)
                 t, _, sub = x['title'].partition(':')
