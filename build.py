@@ -626,6 +626,7 @@ def goal_page(g, prev, nxt):
 TERMS = json.loads(read(SRC, 'data', 'terms.json'))
 INJURIES = json.loads(read(SRC, 'data', 'injuries.json'))
 SCIENCE = json.loads(read(SRC, 'data', 'science.json'))
+RUNGUIDE = json.loads(read(SRC, 'data', 'runguide.json'))   # 러닝 가이드(대회 준비·처음 달리는 러너, 한국어만)
 NEWS = json.loads(read(SRC, 'data', 'news.json'))
 COLUMNS = json.loads(read(SRC, 'data', 'columns.json'))
 for _c in COLUMNS['items']:
@@ -1044,6 +1045,111 @@ def sci_page(n, a):
         lds.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': brand(), 'item': cfg['siteUrl'] + '/'},
             {'@type': 'ListItem', 'position': 2, 'name': '러닝 과학', 'item': cfg['siteUrl'] + '/running-science/'},
+            {'@type': 'ListItem', 'position': 3, 'name': a['short'], 'item': url}]})
+    return {'path': path, 'body': body, 'lds': lds, 'title': a['title'], 'desc': a['desc']}
+
+
+# ───────── 러닝 가이드(한국어만): src/data/runguide.json ─────────
+def guide_href(v):
+    return '/running-weather/' if v == 'weather' else '#' + v
+
+def guide_home():
+    """첫 화면·전체 도구에 넣는 러닝 가이드 칸"""
+    if L() != 'ko':
+        return ''
+    e = html.escape
+    cards = ''.join(f'<a href="/guide/{a["id"]}/"><b>{e(a["title"].split(":")[0])}</b><span>{e(_clip(a["desc"]))}</span><i>읽기 →</i></a>'
+                    for a in RUNGUIDE['articles'][:4])
+    return (f'  <section class="panel" aria-labelledby="rg-h">\n    <h2 id="rg-h">러닝 가이드</h2>\n'
+            f'    <p class="note">대회 준비와 처음 달리기, 훈련 순서와 안전 기준을 정형외과 전문의가 정리했습니다.</p>\n'
+            f'    <nav class="next" aria-label="러닝 가이드">{cards}</nav>\n'
+            f'    <div class="cta"><span>첫 풀코스부터 러닝화 고르기까지 {len(RUNGUIDE["articles"])}편</span><a href="/guide/">가이드 전체 보기 →</a></div>\n  </section>\n')
+
+def guide_index():
+    e = html.escape
+    groups = ''
+    for gid, gname in RUNGUIDE['groups']:
+        arts = [a for a in RUNGUIDE['articles'] if a['group'] == gid]
+        cards = ''.join(f'<a href="{a["id"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span><i>읽기 →</i></a>' for a in arts)
+        groups += f'  <section class="panel" aria-labelledby="rg-{gid}">\n    <h2 id="rg-{gid}">{e(gname)}</h2>\n    <nav class="next sci-list" aria-label="{e(gname)}">{cards}</nav>\n  </section>\n'
+    body = f"""<section class="view" data-view="guide">
+  <nav class="crumb" aria-label="현재 위치"><a href="#home">{e(brand())}</a> › <span>러닝 가이드</span></nav>
+  <div class="view-head">
+    <h1>러닝 가이드<br><small>대회 준비와 처음 달리는 러너를 위해</small></h1>
+    <p>{e(RUNGUIDE['intro'])}</p>
+  </div>
+{groups}  <aside class="ad" data-ad="guide-0">광고 자리 · 애드센스 승인 뒤 표시</aside>
+  <p class="note">이 가이드는 일반적인 건강 정보이며 개인의 진단이나 치료를 대신하지 않습니다.</p>
+</section>
+"""
+    title = '러닝 가이드: 첫 풀코스, 하프 준비, 대회 날, 회복, 처음 달리기, 러닝화'
+    desc = '정형외과 전문의가 정리한 러닝 가이드. 첫 풀코스 16주, 하프 10주 준비, 대회 전날과 당일, 완주 뒤 회복, 달리기 시작 첫 8주, 걷기·달리기 섞기, 러닝화 고르기, 40대 이후 시작.'
+    lds = []
+    if cfg['siteUrl']:
+        lds.append({'@context': 'https://schema.org', '@type': 'ItemList', 'name': '러닝 가이드', 'itemListElement': [
+            {'@type': 'ListItem', 'position': n, 'url': cfg['siteUrl'] + '/guide/' + a['id'] + '/', 'name': a['title']} for n, a in enumerate(RUNGUIDE['articles'], 1)]})
+    return {'path': 'guide', 'body': body, 'lds': lds, 'title': title, 'desc': desc}
+
+def guide_page(n, a):
+    e = html.escape
+    arts = RUNGUIDE['articles']
+    out = []
+    for x in a['sections']:
+        out.append(f'    <h2>{e(x["h"])}</h2>\n')
+        out += [f'    <p>{e(t)}</p>\n' for t in x.get('p', [])]
+        if x.get('list'):
+            out.append('    <ul>' + ''.join(f'<li>{e(t)}</li>' for t in x['list']) + '</ul>\n')
+        if x.get('table'):
+            t = x['table']
+            out.append('    <div class="tbl-wrap"><table class="goal-table"><thead><tr>' + ''.join(f'<th scope="col">{e(h)}</th>' for h in t['head']) + '</tr></thead><tbody>'
+                       + ''.join('<tr>' + ''.join(f'<td>{e(c)}</td>' for c in r) + '</tr>' for r in t['rows']) + '</tbody></table></div>\n')
+        out += [f'    <p>{e(t)}</p>\n' for t in x.get('after', [])]
+    secs = ''.join(out)
+    tools = ''.join(f'<a href="{guide_href(v)}"><b>{e(t)}</b><i>→</i></a>' for v, t in a['tools'])
+    faq = ''.join(f'    <details><summary>{e(q)}</summary><p>{e(ans)}</p></details>\n' for q, ans in a['faq'])
+    near = [arts[(n - 2) % len(arts)], arts[n % len(arts)]]
+    nav = ''.join(f'<a href="../{x["id"]}/"><b>{e(x["title"])}</b><span>{e(_clip(x["desc"]))}</span><i>{lab} →</i></a>' for x, lab in zip(near, ('이전 글', '다음 글')))
+    gname = dict(RUNGUIDE['groups'])[a['group']]
+    body = f"""<section class="view" data-view="guide">
+  <nav class="crumb" aria-label="현재 위치"><a href="#home">{e(brand())}</a> › <a href="/guide/">러닝 가이드</a> › <span>{e(a["short"])}</span></nav>
+  <article class="sci">
+    <div class="view-head">
+      <p class="kicker">러닝 가이드 · {e(gname)}</p>
+      <h1>{e(a["title"])}</h1>
+      <p class="lead">{e(a["lead"])}</p>
+{byline_top(a["date"], a.get("updated"))}    </div>
+    <section class="panel prose sci-body">
+{secs}    </section>
+    <section class="panel warn" aria-labelledby="rg-ortho-h">
+      <h2 id="rg-ortho-h">정형외과 전문의 메모</h2>
+      <p>{e(a["ortho"])}</p>
+    </section>
+    <section class="panel" aria-labelledby="rg-try-h">
+      <h2 id="rg-try-h">{e(brand())}에서 이어 보기</h2>
+      <nav class="sci-tools" aria-label="관련 도구와 글">{tools}</nav>
+    </section>
+    <aside class="ad" data-ad="guide-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+    <section class="panel faq" aria-labelledby="rg-faq-h">
+      <h2 id="rg-faq-h">자주 묻는 질문</h2>
+{faq}    </section>
+{author_box(a["date"], a.get("updated"))}    <p class="note">일반적인 건강 정보이며 개인의 진단이나 치료를 대신하지 않습니다. 가슴 통증, 실신, 심한 어지럼이 있으면 바로 진료를 받으세요.</p>
+    <nav class="next" aria-label="다른 글">{nav}</nav>
+  </article>
+</section>
+"""
+    path = 'guide/' + a['id']
+    lds = []
+    if cfg['siteUrl']:
+        url = cfg['siteUrl'] + '/' + path + '/'
+        lds.append({'@context': 'https://schema.org', '@type': 'Article', 'headline': a['title'], 'description': a['desc'], 'inLanguage': 'ko',
+                    'mainEntityOfPage': url, 'author': author_ld(),
+                    'publisher': {'@type': 'Organization', 'name': brand(), 'url': cfg['siteUrl'] + '/'},
+                    'datePublished': a['date'], 'dateModified': a.get('updated') or a['date']})
+        lds.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': ans}} for q, ans in a['faq']]})
+        lds.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': brand(), 'item': cfg['siteUrl'] + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': '러닝 가이드', 'item': cfg['siteUrl'] + '/guide/'},
             {'@type': 'ListItem', 'position': 3, 'name': a['short'], 'item': url}]})
     return {'path': path, 'body': body, 'lds': lds, 'title': a['title'], 'desc': a['desc']}
 
@@ -1607,8 +1713,8 @@ def view_html(vid, flags):
     extra = None
     if vid == 'calendar': extra = race_blocks(flags.get('site'))
     elif vid == 'goals': extra = {'goal_tables': goal_tables(flags.get('site'))}
-    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'race_major': race_major() if flags.get('site') else '', 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': sci_home() if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else '', 'home_show': home_show() if flags.get('site') else '', 'shorts_home': shorts_home() if flags.get('site') else ''}
-    elif vid == 'tools': extra = {'hub': hub_html(flags), 'sci_hub': sci_home() if flags.get('site') else ''}
+    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'race_major': race_major() if flags.get('site') else '', 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': (sci_home() + guide_home()) if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else '', 'home_show': home_show() if flags.get('site') else '', 'shorts_home': shorts_home() if flags.get('site') else ''}
+    elif vid == 'tools': extra = {'hub': hub_html(flags), 'sci_hub': (sci_home() + guide_home()) if flags.get('site') else ''}
     elif vid == 'terms': extra = {'terms_html': terms_html()}
     elif vid == 'injury': extra = {'injury_cards': injury_cards(flags.get('site'))}
     out = render(i18n.tr_html(read(SRC, 'views', vid + '.html'), L()), flags, extra).rstrip() + '\n'
@@ -1764,7 +1870,7 @@ def page_404():
     go = [('/', '런지수 계산기'), ('/marathon-schedule/', '대회 일정'), ('/pace-chart/', '목표 페이스표'), ('/running-injuries/', '러닝 부상'),
           ('/running-science/', '러닝 과학'), ('/news/', '마라톤 뉴스'), ('/tools/', '전체 도구')]
     golinks = ''.join(f'<a href="{u}">{html.escape(t)}</a>' for u, t in go)
-    js = r"""(function(){var G={'running-injuries':['러닝 부상','/running-injuries/'],'running-science':['러닝 과학','/running-science/'],'marathon-schedule':['대회 일정','/marathon-schedule/'],'news':['마라톤 뉴스','/news/'],'column':['마라톤 뉴스','/news/'],'pace-chart':['목표 페이스표','/pace-chart/']};
+    js = r"""(function(){var G={'running-injuries':['러닝 부상','/running-injuries/'],'running-science':['러닝 과학','/running-science/'],'marathon-schedule':['대회 일정','/marathon-schedule/'],'news':['마라톤 뉴스','/news/'],'column':['마라톤 뉴스','/news/'],'pace-chart':['목표 페이스표','/pace-chart/'],'guide':['러닝 가이드','/guide/']};
 var seg=location.pathname.split('/').filter(Boolean),i=(seg[0]==='en'||seg[0]==='ja')?1:0,g=G[seg[i]],el=document.getElementById('g');
 if(g){el.innerHTML='찾던 곳이 여기일 수 있습니다: <a href="'+(i?'/'+seg[0]:'')+g[1]+'">'+g[0]+' 전체 →</a>';el.hidden=false;}
 var q=document.getElementById('q'),r=document.getElementById('r'),data=null,esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -1877,7 +1983,7 @@ def build_site():
                         f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{gid}');</script>")
         if cfg['adsenseClient']:
             head.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={html.escape(cfg["adsenseClient"])}" crossorigin="anonymous"></script>')
-        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
+        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather', 'guide') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
         langs = '' if not cfg['indexTranslations'] else ''.join(
             f'<a href="{(root + lpath(lx) + "/") if lpath(lx) else (root or "./")}" hreflang="{lx}" lang="{lx}"'
             f'{" aria-current=" + chr(34) + "true" + chr(34) if lx == lang else ""} title="{META[lx]["label"]}">{META[lx]["short"]}</a>' for lx in LANGS)
@@ -1935,6 +2041,14 @@ def build_site():
                 t, _, sub = a['title'].partition(':')
                 emit(lang, 'science', sp['path'], sp['title'], sp['desc'], body=sp['body'], lds=sp['lds'], nav='tools', ko_only=True,
                      og=article_og(sp['path'], f'러닝 과학 {n}편', t.strip(), sub.strip()))
+        if lang == 'ko':                             # 러닝 가이드(한국어만)
+            gp = guide_index()
+            emit(lang, 'guide', gp['path'], gp['title'], gp['desc'], body=gp['body'], lds=gp['lds'], nav='tools', ko_only=True)
+            for n, a in enumerate(RUNGUIDE['articles'], 1):
+                gp = guide_page(n, a)
+                t, _, sub = a['title'].partition(':')
+                emit(lang, 'guide', gp['path'], gp['title'], gp['desc'], body=gp['body'], lds=gp['lds'], nav='tools', ko_only=True,
+                     og=article_og(gp['path'], '러닝 가이드', t.strip(), sub.strip() or a['short']))
         if lang == 'ko':                             # 러닝 날씨(한국어만)
             wp = weather_page()
             emit(lang, 'weather', wp['path'], wp['title'], wp['desc'], body=wp['body'], lds=wp['lds'], nav='tools', ko_only=True,
@@ -2030,7 +2144,7 @@ def build_site():
         if cfg.get('indexNowKey'):              # IndexNow(네이버·빙) 소유 확인 파일
             write(os.path.join(site_dir, cfg['indexNowKey'] + '.txt'), cfg['indexNowKey'])
         # 사이트 검색 목록(한국어): 검색에 공개한 쪽과 대회 쪽. 목표별 페이스표와 지역·거리 목록은 뺀다
-        KIND = (('marathon-schedule/', '대회'), ('running-injuries/', '러닝 부상'), ('running-science/', '러닝 과학'), ('news/', '마라톤 뉴스'), ('column/', '칼럼'))
+        KIND = (('marathon-schedule/', '대회'), ('running-injuries/', '러닝 부상'), ('running-science/', '러닝 과학'), ('news/', '마라톤 뉴스'), ('column/', '칼럼'), ('guide/', '러닝 가이드'))
         def kind(p):
             return next((k for pre, k in KIND if p.startswith(pre)), '계산기·안내')
         sidx = []
