@@ -1249,7 +1249,7 @@
 §6bd484e 10. Contact
 §d6af450 Send questions and error reports about the site to <a href="mailto:{{contactEmail}}">{{contactEmail}}</a>.
 §042bfed Effective date: {{termsDate}}
-§fceddfb <a href="#about">Method · FAQ</a><a href="#privacy">Privacy</a><a href="#tos">Terms</a><!--if:contact--><a href="mailto:{{contactEmail}}">{{contactEmail}}</a><!--endif:contact-->
+§bd38772 {{foot_news}}<a href="#about">Method · FAQ</a><a href="#privacy">Privacy</a><a href="#tos">Terms</a><!--if:contact--><a href="mailto:{{contactEmail}}">{{contactEmail}}</a><!--endif:contact-->
 §d04f1bf Member
 §b8a3e57 Temperature from <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" target="_blank" rel="noopener">the Norwegian Meteorological Institute (MET Norway)</a> forecasts (CC BY 4.0); sunrise and sunset are calculated · Air quality from CAMS forecasts (<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>). Particulate values are model forecasts, not station readings, so they may differ from <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">AirKorea</a> measurements. Grades follow Korea's Ministry of Environment forecast standard; forecast cells show the daily average (㎍/㎥).
 §47203c5 Alex 10k 55:00

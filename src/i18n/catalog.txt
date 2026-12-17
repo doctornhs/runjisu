@@ -484,7 +484,7 @@
 §2e71e1b [shell] <b>{{brand}}</b> · 정형외과 전문의가 만든 러닝 계산기
 §531a04a [shell] 이 사이트의 글과 계산 도구의 저작권은 {{brand}}에 있으며, 무단 복제와 재배포를 금합니다. 인용할 때는 출처({{sourceName}})를 밝혀 주세요.
 §10fe4f2 [shell] 계산 결과는 일반 정보이며 의학적 진단이나 치료를 대신하지 않습니다.
-§fceddfb [shell] <a href="#about">계산 근거·FAQ</a><a href="#privacy">개인정보처리방침</a><a href="#tos">이용약관</a><!--if:contact--><a href="mailto:{{contactEmail}}">{{contactEmail}}</a><!--endif:contact-->
+§bd38772 [shell] {{foot_news}}<a href="#about">계산 근거·FAQ</a><a href="#privacy">개인정보처리방침</a><a href="#tos">이용약관</a><!--if:contact--><a href="mailto:{{contactEmail}}">{{contactEmail}}</a><!--endif:contact-->
 §be4ee98 [shell] 홈 화면에 앱으로 추가
 §a20da4b [shell] 본문 바로가기
 §a7aeb87 [shell] 정형외과 전문의가 만든 러닝 계산기

@@ -760,10 +760,11 @@ def news_list(items):
     return '<ul class="nlist">' + ''.join(news_item(x) for x in items) + '</ul>'
 
 def news_home():
-    if L() != 'ko' or not NEWS['items']:
+    items = NEWS['items'] if cfg['indexNewsHub'] else [x for x in NEWS['items'] if x['kind'] in ('brief', 'column')]
+    if L() != 'ko' or not items:
         return ''
     return (f'  <section class="panel" aria-labelledby="news-h">\n    <h2 id="news-h">마라톤 뉴스</h2>\n'
-            f'    {news_list(NEWS["items"][:4])}\n'
+            f'    {news_list(items[:4])}\n'
             f'    <div class="cta"><span>러너가 알아야 할 소식 {len(NEWS["items"])}건</span><a href="#news">뉴스 전체 보기 →</a></div>\n  </section>\n')
 
 def news_index():
@@ -946,7 +947,7 @@ def sci_index():
     <p>{e(SCIENCE['intro'])}</p>
   </div>
   <nav class="next sci-list" aria-label="러닝 과학 글">{cards}</nav>
-  <aside class="ad" data-ad="science-0">광고 자리 · 애드센스 승인 뒤 표시</aside>
+{guide_html('science')}  <aside class="ad" data-ad="science-0">광고 자리 · 애드센스 승인 뒤 표시</aside>
   <p class="note">이 연재는 일반적인 건강 정보이며 개인의 진단이나 치료를 대신하지 않습니다.</p>
 </section>
 """
@@ -956,6 +957,7 @@ def sci_index():
     if cfg['siteUrl']:
         lds.append({'@context': 'https://schema.org', '@type': 'ItemList', 'name': '러닝 과학', 'itemListElement': [
             {'@type': 'ListItem', 'position': n, 'url': cfg['siteUrl'] + '/running-science/' + a['id'] + '/', 'name': a['title']} for n, a in enumerate(SCIENCE['articles'], 1)]})
+    lds += guide_lds('science')
     return {'path': 'running-science', 'body': body, 'lds': lds, 'title': title, 'desc': desc}
 
 # ───────── 글쓴이·날짜(한국어 글): 누가 언제 썼고 언제 고쳤는지 ─────────
@@ -1579,7 +1581,7 @@ def hub_html(flags):
         out = out.replace('<nav class="next three" aria-label="그 밖의 도구">', '<nav class="next three" aria-label="그 밖의 도구">' + card, 1)
     return out
 
-RAW_KEYS = ('home_show', 'shorts_home', 'news_home', 'sci_home', 'sci_hub', 'home_hubs', 'rl_hubs', 'rl_up', 'rl_last', 'rl_regions', 'tabbar', 'langs', 'head_extra', 'styles', 'nav', 'views', 'scripts', 'race_fixed', 'race_tba', 'race_reg_rows', 'goal_tables', 'hub', 'race_next', 'race_major', 'terms_html', 'injury_cards')
+RAW_KEYS = ('home_show', 'shorts_home', 'news_home', 'sci_home', 'sci_hub', 'home_hubs', 'rl_hubs', 'rl_up', 'rl_last', 'rl_regions', 'tabbar', 'langs', 'foot_news', 'head_extra', 'styles', 'nav', 'views', 'scripts', 'race_fixed', 'race_tba', 'race_reg_rows', 'goal_tables', 'hub', 'race_next', 'race_major', 'terms_html', 'injury_cards')
 
 def page_vars():
     b = brand()
@@ -1630,7 +1632,7 @@ def tabbar_html(current=None):
     cur = current if current in ids else 'tools' if current in others else None
     rows = []
     tabs = list(TABS)
-    if L() == 'ko' and CUR.get('site'):
+    if L() == 'ko' and CUR.get('site') and cfg['indexNewsHub']:
         tabs.insert(2, ('news', '뉴스', NEWS_ICON)); ids.append('news')
         if current == 'news': cur = 'news'
     for vid, label, icon in tabs:
@@ -1647,7 +1649,7 @@ def nav_html(current=None):
         also = f' data-also="{" ".join(others)}"' if vid == 'tools' else ''
         on = ' aria-current="page"' if vid == cur else ''
         rows.append(f'      <a href="#{vid}" data-nav="{vid}"{also}{on}>{html.escape(T(label[vid]))}</a>')
-        if vid == 'calendar' and L() == 'ko' and CUR.get('site'):
+        if vid == 'calendar' and L() == 'ko' and CUR.get('site') and cfg['indexNewsHub']:   # 검색 제외 중에는 아래쪽 링크로만
             on = ' aria-current="page"' if current == 'news' else ''
             rows.append(f'      <a href="#news" data-nav="news"{on}>마라톤 뉴스</a>')
     return '\n'.join(rows)
@@ -1707,7 +1709,7 @@ def build_artifact():
         'description': T(VIEWS[0][4]),
         'head_extra': f'<link rel="icon" href="{FAVICON}">',
         'styles': '<style>\n' + css + '</style>',
-        'nav': nav_html(), 'tabbar': tabbar_html(), 'langs': '',
+        'nav': nav_html(), 'tabbar': tabbar_html(), 'langs': '', 'foot_news': '',
         'views': '\n'.join(view_html(v, flags) for v in IDS),
         'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script>\n{core_js}</script>\n<script>\n{app_js}</script>',
     })
@@ -1870,7 +1872,7 @@ def build_site():
         if cfg['adsenseClient']:
             head.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={html.escape(cfg["adsenseClient"])}" crossorigin="anonymous"></script>')
         lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
-        langs = ''.join(
+        langs = '' if not cfg['indexTranslations'] else ''.join(
             f'<a href="{(root + lpath(lx) + "/") if lpath(lx) else (root or "./")}" hreflang="{lx}" lang="{lx}"'
             f'{" aria-current=" + chr(34) + "true" + chr(34) if lx == lang else ""} title="{META[lx]["label"]}">{META[lx]["short"]}</a>' for lx in LANGS)
         site = {'mode': 'site', 'lang': lang, 'brand': brand(), 'siteUrl': cfg['siteUrl'], 'partnerLinks': cfg['partnerLinks'], 'paths': paths, 'pwa': True, 'sw': root + 'sw.js'}
@@ -1879,6 +1881,7 @@ def build_site():
             'title': full_title, 'description': desc, 'head_extra': '\n'.join(head),
             'styles': f'<link rel="stylesheet" href="{root}assets/site.css?v={ver}">',
             'nav': nav_html(nav or vid), 'tabbar': tabbar_html(nav or vid), 'langs': langs, 'views': body,
+            'foot_news': '<a href="#news">마라톤 뉴스</a>' if lang == 'ko' and not cfg['indexNewsHub'] else '',
             'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script src="{root}assets/core{sfx}.js?v={ver}" defer></script>\n<script src="{root}assets/app{sfx}.js?v={ver}" defer></script>',
         })
         page = re.sub(r'href="#rp:([\w-]+)"', lambda m: f'href="{paths["calendar"]}{m.group(1)}/"', page)

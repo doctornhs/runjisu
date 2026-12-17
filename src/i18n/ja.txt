@@ -1249,7 +1249,7 @@
 §6bd484e 10. お問い合わせ
 §d6af450 サイトに関するお問い合わせや誤りの報告は<a href="mailto:{{contactEmail}}">{{contactEmail}}</a>までお送りください。
 §042bfed 施行日：{{termsDate}}
-§fceddfb <a href="#about">計算の根拠・FAQ</a><a href="#privacy">プライバシーポリシー</a><a href="#tos">利用規約</a><!--if:contact--><a href="mailto:{{contactEmail}}">{{contactEmail}}</a><!--endif:contact-->
+§bd38772 {{foot_news}}<a href="#about">計算の根拠・FAQ</a><a href="#privacy">プライバシーポリシー</a><a href="#tos">利用規約</a><!--if:contact--><a href="mailto:{{contactEmail}}">{{contactEmail}}</a><!--endif:contact-->
 §d04f1bf メンバー
 §b8a3e57 気温は<a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" target="_blank" rel="noopener">ノルウェー気象研究所（MET Norway）</a>の予報（CC BY 4.0）、日の出・日の入りは計算値・大気質はCAMS予報（<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>）。微小粒子状物質は観測所の値ではなく予報モデルの計算値のため、<a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">エアコリア</a>の実測とは異なることがあります。等級は韓国環境部の予報基準で、予報欄はその日の平均（㎍/㎥）です。
 §47203c5 さくら 10k 55:00
