@@ -905,6 +905,12 @@ INJ_SCI = {
     'knee-osteoarthritis': ['training-adaptation', 'running-economy'],
     'meniscus-tear': ['training-adaptation'],
     'gluteal-tendinopathy': ['training-adaptation', 'training-intensities'],
+    'calf-strain': ['training-adaptation', 'running-economy'],
+    'hip-groin-pain': ['training-adaptation', 'training-intensities'],
+    'low-back-pain': ['training-adaptation', 'running-economy'],
+    'patellar-tendinopathy': ['training-adaptation', 'training-intensities'],
+    'mortons-neuroma': ['running-economy'],
+    'big-toe-pain': ['running-economy'],
 }
 
 def read_panel(keys, title, hid):
