@@ -1321,19 +1321,11 @@ def split_chart(splits):
 
 def column_page(c):
     e = html.escape
-    rows = ''.join(f'<tr><th scope="row">{e(lab)}</th><td>{e(tm)}</td><td>{e(pc)}</td><td>{rk:,}</td></tr>' for lab, _km, tm, pc, rk in c['splits'])
-    links = ''.join(f'<a href="#{v}">{e(t)} →</a>' for v, t in c['links'])
-    body = f"""<section class="view" data-view="column">
-  <nav class="crumb" aria-label="현재 위치"><a href="#home">{e(brand())}</a> › <a href="#news">마라톤 뉴스</a> › <span>{e(c["short"])}</span></nav>
-  <article class="sci column">
-    <div class="view-head">
-      <p class="kicker">{e(c["kicker"])}</p>
-      <h1>{e(c["title"])}</h1>
-      <p class="byline">{e(c["byline"])} · {e(c["date"].replace("-", "."))}</p>
-    </div>
-    <section class="panel prose sci-body col-body">
-{''.join(f'      <p>{e(x)}</p>{chr(10)}' for x in c["body"])}    </section>
-{video_html('column:' + c['id'])}    <section class="panel" aria-labelledby="col-split-h">
+    href = lambda v: v if v.startswith('/') else '#' + v
+    links = ''.join(f'<a href="{href(v)}">{e(t)} →</a>' for v, t in c['links'])
+    if c.get('splits'):                                # 레이스 리포트: 구간 기록지와 분석
+        rows = ''.join(f'<tr><th scope="row">{e(lab)}</th><td>{e(tm)}</td><td>{e(pc)}</td><td>{rk:,}</td></tr>' for lab, _km, tm, pc, rk in c['splits'])
+        mid = f"""    <section class="panel" aria-labelledby="col-split-h">
       <h2 id="col-split-h">구간 기록지</h2>
       {split_chart(c["splits"])}
       <div class="table-wrap"><table class="split-table"><thead><tr><th scope="col">지점</th><th scope="col">통과 시각</th><th scope="col">구간 페이스</th><th scope="col">남자부 순위</th></tr></thead><tbody>{rows}</tbody></table></div>
@@ -1348,8 +1340,27 @@ def column_page(c):
       <h2 id="col-wall-h">사점은 왜 30km 전후에 오나</h2>
       <p>{e(c["wall"])}</p>
     </section>
-{picks_html('race', 'col-kit')}{author_box(c["date"], c.get("updated"))}    <aside class="ad" data-ad="column-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
-    <p class="note">개인의 레이스 기록과 경험을 바탕으로 한 글이며, 훈련과 건강에 관한 내용은 일반 정보로 개인의 진단과 치료를 대신하지 않습니다.</p>
+{picks_html('race', 'col-kit')}"""
+    else:                                              # 그 밖의 칼럼: 소제목 묶음과 전문의 메모
+        secs = ''.join(f'    <section class="panel prose" aria-labelledby="col-s{k}">\n      <h2 id="col-s{k}">{e(x["h"])}</h2>\n'
+                       + ''.join(f'      <p>{e(t)}</p>\n' for t in x['p'])
+                       + (f'      <p class="note">{e(x["src"])}</p>\n' if x.get('src') else '') + '    </section>\n'
+                       for k, x in enumerate(c.get('sections', [])))
+        tip = (f'    <section class="panel warn" aria-labelledby="col-tip-h">\n      <h2 id="col-tip-h">{e(c["tip"]["h"])}</h2>\n'
+               + f'      <ul>{"".join(f"<li>{e(t)}</li>" for t in c["tip"]["items"])}</ul>\n    </section>\n') if c.get('tip') else ''
+        mid = secs + tip + f'    <section class="panel" aria-labelledby="col-more-h">\n      <h2 id="col-more-h">이어 읽기</h2>\n      <p class="guide-links">{links}</p>\n    </section>\n'
+    body = f"""<section class="view" data-view="column">
+  <nav class="crumb" aria-label="현재 위치"><a href="#home">{e(brand())}</a> › <a href="#news">마라톤 뉴스</a> › <span>{e(c["short"])}</span></nav>
+  <article class="sci column">
+    <div class="view-head">
+      <p class="kicker">{e(c["kicker"])}</p>
+      <h1>{e(c["title"])}</h1>
+      <p class="byline">{e(c["byline"])} · {e(c["date"].replace("-", "."))}</p>
+    </div>
+    <section class="panel prose sci-body col-body">
+{''.join(f'      <p>{e(x)}</p>{chr(10)}' for x in c["body"])}    </section>
+{video_html('column:' + c['id'])}{mid}{author_box(c["date"], c.get("updated"))}    <aside class="ad" data-ad="column-1">광고 자리 · 애드센스 승인 뒤 표시</aside>
+    <p class="note">{e(c.get("disclaimer", "개인의 레이스 기록과 경험을 바탕으로 한 글이며, 훈련과 건강에 관한 내용은 일반 정보로 개인의 진단과 치료를 대신하지 않습니다."))}</p>
   </article>
 </section>
 """
