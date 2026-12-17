@@ -1764,7 +1764,10 @@ function show(){var w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 var hits=data.map(function(x){var t=x.t.toLowerCase(),d=(x.d||'').toLowerCase(),s=0;for(var j=0;j<w.length;j++){if(t.indexOf(w[j])>=0)s+=3;else if(d.indexOf(w[j])>=0)s+=1;else return null;}return [s,x];}).filter(Boolean).sort(function(a,b){return b[0]-a[0];}).slice(0,8);
 r.innerHTML=hits.length?hits.map(function(h){return '<li><a href="'+esc(h[1].u)+'">'+esc(h[1].t)+'<small>'+esc(h[1].k)+'</small></a></li>';}).join(''):'<li class="f">맞는 페이지가 없습니다. 다른 말로 찾아보세요.</li>';}
 q.addEventListener('input',function(){if(data){show();return;}fetch('/search.json').then(function(x){return x.json();}).then(function(d){data=d;show();}).catch(function(){r.innerHTML='<li class="f">검색을 불러오지 못했습니다.</li>';});});})();"""
-    return ('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    return ('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
+            '<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src \'none\'; base-uri \'self\'; form-action \'self\'">'
+            '<meta name="referrer" content="strict-origin-when-cross-origin">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>페이지를 찾을 수 없습니다 | {b}</title><meta name="robots" content="noindex"><link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><style>{css}</style></head>'
             f'<body><main><p class="k">404 · {b}</p><h1>코스를 벗어났습니다</h1><p>찾는 페이지가 없거나 주소가 바뀌었습니다.</p>'
             '<p class="guess" id="g" hidden></p>'
