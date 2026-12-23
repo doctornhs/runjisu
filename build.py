@@ -733,7 +733,7 @@ def home_show():
     </figure>
   </section>
   <nav class="tiles" aria-label="자주 쓰는 도구">{tl}</nav>
-"""
+{season_banner()}"""
 
 NEWS_TAG = {'칼럼': ('✍️', '#334155', '#8193b2'), '안전': ('❤️', '#d93a54', '#ff8a96'), '대회': ('🏁', '#1f47e6', '#6f8cff'), '기록': ('⏱️', '#087a5c', '#36cfa0'),
             '정책': ('🏛️', '#5b3fd0', '#a38bff'), '이슈': ('📣', '#b85e0c', '#ffb35c'), '엘리트': ('🥇', '#8a6a00', '#f0c541')}
@@ -1559,6 +1559,27 @@ def event_images(site_dir):
                 print('  대회 이미지를 만들지 못했습니다:', err, file=sys.stderr); os.remove(svg); return
             os.remove(svg)
 
+def band_html(r, name, year, goals):
+    """대회 쪽: 목표별 페이스 밴드 이미지 저장과 같이 준비하는 사람에게 공유(한국어 사이트만)"""
+    e = html.escape; dist = r['dist']; title = f'{name} {year}'
+    btns = ''.join(f'<button type="button" class="btn small ghost" data-band-goal="{g * 60}" data-band-dist="{dist:g}" data-band-name="{e(title)}">{f_time(g * 60)}</button>' for g in goals)
+    share = f'{title} 목표 기록별 5km 통과 시각과 페이스 밴드'
+    return (f'    <div class="band-box">\n      <p><b>페이스 밴드 이미지</b> 목표 기록을 누르면 통과 시각을 담은 이미지가 휴대폰에 저장됩니다. 손목밴드로 인쇄하거나 잠금 화면에 두고 달리세요.</p>\n'
+            f'      <div class="band-btns">{btns}<a class="btn small" href="#race?rd={dist:g}&goal={goals[2] * 60}">다른 목표로 만들기 →</a></div>\n'
+            f'      <p class="band-share"><button type="button" class="linkish" data-share-page data-share-text="{e(share)}">같이 준비하는 사람에게 이 쪽 보내기</button></p>\n    </div>\n')
+
+def season_banner():
+    """첫 화면: 가장 가까운 주요 대회(코스 정리된 곳) 두 곳의 D-day와 구간표 바로가기"""
+    if L() != 'ko' or not CUR.get('site'):
+        return ''
+    e = html.escape
+    rs = sorted((r for r in RACE_DATA['races'] if r.get('date') and r.get('course') and r['date'] >= TODAY), key=lambda r: r['date'])[:2]
+    if not rs:
+        return ''
+    items = ''.join(f'<a class="season-item" href="#rp:{r["id"]}"><span class="pill" data-dday-date="{r["date"]}">{kdate(r["date"], False)}</span>'
+                    f'<b>{e(r["name"])} {r["date"][:4]}</b><span>목표별 구간표 · 페이스 밴드 →</span></a>' for r in rs)
+    return f'  <nav class="season" aria-label="다가오는 주요 대회">{items}</nav>\n'
+
 def race_page(r, others):
     e = html.escape
     dist = r['dist']; full = dist > 30000; total = dist / 1000
@@ -1625,7 +1646,7 @@ def race_page(r, others):
         </tbody>
       </table>
     </div>
-    <div class="cta"><span>{e(T('이 대회를 준비하는 한 주 훈련표'))}</span><a href="#plan?pg={pg}">{e(T('주간 훈련표 만들기'))} →</a></div>
+{band_html(r, name, year, goals) if L() == 'ko' and CUR.get('site') else ''}    <div class="cta"><span>{e(T('이 대회를 준비하는 한 주 훈련표'))}</span><a href="#plan?pg={pg}">{e(T('주간 훈련표 만들기'))} →</a></div>
   </section>
   {picks_html('racepage', 'rp-kit') or f'''<section class="panel" aria-labelledby="rp-kit">
     <h2 id="rp-kit">{e(T('대회 날 챙길 것'))}</h2>

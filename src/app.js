@@ -450,6 +450,78 @@
   const daysTo = d => Core.dayNum(d) - Core.dayNum(today());
   const ddayText = n => n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '종료';
   const getGoal = () => { const g = store.get('goal', null); return g && g.date && daysTo(g.date) >= 0 ? g : null; };
+  $$('[data-dday-date]').forEach(el => { const n = daysTo(el.dataset.ddayDate); if (n < 0) { const c = el.closest('.season-item'); if (c) c.hidden = true; } else el.textContent = ddayText(n); });
+
+  /* ───────── 페이스 밴드: 구간 통과 시각을 휴대폰에 저장할 이미지로 ───────── */
+  function bandRows(meters, goalMin, mode) {
+    const sp = Core.splits(meters, goalMin, mode), rows = [];
+    const half = meters / 2, full = meters > 30000;
+    sp.rows.forEach(r => {
+      if (full && r.from < half && r.to > half) {          // 하프 지점 통과 시각을 끼운다
+        const before = r.cum - r.sec, tHalf = before + (half - r.from) / 1000 * (mode === 'neg' ? sp.first : sp.avg);
+        if (r.to - half > 1) rows.push({ label: '하프', cum: tHalf, pace: r.pace, mark: true });
+      }
+      const last = Math.abs(r.to - meters) < 0.5;
+      rows.push({ label: last ? '골인' : (r.to / 1000) + 'km', cum: r.cum, pace: r.pace, mark: last });
+    });
+    return { avg: sp.avg, rows };
+  }
+  function drawBand(title, goalMin, meters, mode) {
+    const b = bandRows(meters, goalMin, mode), W = 720, rowH = 86, top = 250, H = top + b.rows.length * rowH + 176;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), F = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#1f47e6'); g.addColorStop(1, '#5b3fd0');
+    x.fillStyle = g; x.fillRect(0, 0, W, top - 30);
+    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = `700 26px ${F}`; x.fillText('페이스 밴드', 48, 62);
+    x.fillStyle = '#fff'; x.font = `900 46px ${F}`;
+    let t = title; while (x.measureText(t).width > W - 96 && t.length > 4) t = t.slice(0, -2) + '…';
+    x.fillText(t, 48, 122);
+    x.font = `700 30px ${F}`;
+    x.fillText(`목표 ${Core.fmtTime(goalMin)} · 평균 ${Core.fmtPace(b.avg)}/km${mode === 'neg' ? ' · 후반 가속' : ''}`, 48, 176);
+    b.rows.forEach((r, i) => {
+      const y = top + i * rowH;
+      if (r.mark) { x.fillStyle = '#eef2ff'; x.fillRect(24, y + 6, W - 48, rowH - 12); }
+      else if (i % 2) { x.fillStyle = '#f6f7f9'; x.fillRect(24, y + 6, W - 48, rowH - 12); }
+      x.fillStyle = '#4a5160'; x.font = `700 32px ${F}`; x.textBaseline = 'middle'; x.fillText(r.label, 52, y + rowH / 2);
+      x.fillStyle = '#111827'; x.font = `900 52px ${F}`; x.textAlign = 'right'; x.fillText(Core.fmtTime(r.cum / 60), W - 200, y + rowH / 2 + 2);
+      x.fillStyle = '#6b7280'; x.font = `600 24px ${F}`; x.fillText(Core.fmtPace(r.pace) + '/km', W - 52, y + rowH / 2 + 2);
+      x.textAlign = 'left';
+    });
+    x.textBaseline = 'alphabetic'; x.fillStyle = '#6b7280'; x.font = `500 22px ${F}`;
+    x.fillText(mode === 'neg' ? '전반을 조금 느리게, 후반을 조금 빠르게 나눈 통과 시각입니다.' : '고르게 달렸을 때의 통과 시각입니다.', 48, H - 122);
+    x.fillText('급수대와 오르막에서 몇 초씩 늦는 것은 정상입니다.', 48, H - 90);
+    x.fillStyle = '#1f47e6'; x.font = `900 30px ${F}`; x.fillText('runjisu.com', 48, H - 44);
+    x.fillStyle = '#9aa1ad'; x.font = `600 22px ${F}`; x.textAlign = 'right'; x.fillText(BRAND + ' · 정형외과 전문의가 만든 러닝 계산기', W - 48, H - 46); x.textAlign = 'left';
+    return c;
+  }
+  function saveBand(btn, title, goalMin, meters, mode, from) {
+    const c = drawBand(title, goalMin, meters, mode), name = `runjisu-pace-band-${Math.round(goalMin)}min.png`;
+    track('band_save', { from: from, dist: String(meters), goal: Math.round(goalMin) });
+    c.toBlob(blob => {
+      if (!blob) return;
+      let file = null; try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { /* 오래된 브라우저 */ }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: title + ' 페이스 밴드', text: 'runjisu.com' }).catch(() => {});
+        return;
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      if (btn) { const l = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = '저장했습니다'; setTimeout(() => { btn.textContent = l; }, 1600); }
+    }, 'image/png');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-band-goal]'); if (!b) return;
+    saveBand(b, b.dataset.bandName, num(b.dataset.bandGoal) / 60, num(b.dataset.bandDist), 'even', 'race_page');
+  });
+  /* 쪽 공유: 휴대폰은 공유 창, PC는 주소 복사 */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-share-page]'); if (!b) return;
+    const url = location.origin + location.pathname, text = b.dataset.shareText || document.title;
+    track('share', { where: 'race_page' });
+    if (navigator.share) navigator.share({ title: document.title, text: text, url: url }).catch(() => {});
+    else copyText(b, text + '\n' + url);
+  });
   function renderGoalLine() {
     const el = $('#rc-goal'); if (!el) return;
     const g = getGoal();
@@ -558,6 +630,12 @@
     }));
     $('#rg-fill').addEventListener('click', () => { st.auto = true; save(); render(); });
     $('#split-copy').addEventListener('click', e => copyText(e.currentTarget, splitText));
+    $('#split-band').addEventListener('click', e => {
+      const minutes = (num(st.h) || 0) * 60 + (num(st.m) || 0) + (num(st.s) || 0) / 60, g = getGoal();
+      if (!(minutes > 0)) return;
+      const title = g && String(g.dist || '') === String(st.dist) ? g.name : NAME[st.dist] + ' 목표';
+      saveBand(e.currentTarget, title, minutes, parseFloat(st.dist), st.mode === 'neg' ? 'neg' : 'even', 'race_tool');
+    });
     form.addEventListener('submit', e => e.preventDefault());
 
     const ck = store.get('check', {});

@@ -378,6 +378,7 @@
 §3c81ff5 [view:race] 지점
 §de2d187 [view:race] 구간 페이스
 §a0a639d [view:race] 통과 시각
+§3394c96 [view:race] 페이스 밴드 이미지
 §3422f86 [view:race] 구간표 복사
 §a83a4a6 [view:race] 대회 전날 챙길 것
 §c1da8c9 [view:race] 표시는 이 기기에 저장됩니다.
@@ -611,6 +612,15 @@
 §1ce8eba [app.js] 예상 기록
 §7f1ae2d [app.js] 결과 이미지
 §cafdc61 [app.js] 종료
+§e552b16 [app.js] 골인
+§d6a0141 [app.js] 페이스 밴드
+§49449b4 [app.js] · 평균
+§b9de4d8 [app.js] · 후반 가속
+§f7ac881 [app.js] 전반을 조금 느리게, 후반을 조금 빠르게 나눈 통과 시각입니다.
+§4ed2dd4 [app.js] 고르게 달렸을 때의 통과 시각입니다.
+§e0492f6 [app.js] 급수대와 오르막에서 몇 초씩 늦는 것은 정상입니다.
+§e55c6c6 [app.js] · 정형외과 전문의가 만든 러닝 계산기
+§34c1055 [app.js] 저장했습니다
 §32b2e25 [app.js] 목표 대회 <b>
 §85df225 [app.js] ">대회 일정 →</a>
 §f251fe4 [app.js] 목표 대회 해제
@@ -639,8 +649,6 @@
 §34b8a7b [app.js] 로 나눴습니다. 평균보다 1.5%씩 느리고 빠른 속도입니다.
 §665c20a [app.js] 짧은 거리 기록에서 나온
 §08810b2 [app.js] 본 풀코스 목표는 30km 이상 장거리 훈련이 받쳐 줄 때만 맞습니다.
-§e552b16 [app.js] 골인
-§49449b4 [app.js] · 평균
 §7544869 [app.js] 월
 §adb4a28 [app.js] 화
 §c04eb2e [app.js] 수

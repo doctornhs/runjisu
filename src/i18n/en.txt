@@ -1369,3 +1369,12 @@
 §4efb029 No matching tool. Try another word.
 §85ed788 Tool name, e.g. pace, heart rate, shoes
 §507e8b9 No missed week, including this one
+§3394c96 Pace band image
+§d6a0141 Pace band
+§b9de4d8 ␣· negative split
+§e3e6ee6 Split times at an even pace. Losing a few seconds at aid stations and on hills is normal.
+§e55c6c6 ␣· running calculators by an orthopedic surgeon
+§34c1055 Saved
+§f7ac881 Split times with a slightly slower first half and faster second half.
+§4ed2dd4 Split times at an even pace.
+§e0492f6 Losing a few seconds at aid stations and on hills is normal.
