@@ -498,11 +498,14 @@
   function saveBand(btn, title, goalMin, meters, mode, from) {
     const c = drawBand(title, goalMin, meters, mode), name = `runjisu-pace-band-${Math.round(goalMin)}min.png`;
     track('band_save', { from: from, dist: String(meters), goal: Math.round(goalMin) });
+    saveCanvas(btn, c, name, title + ' Pace band');
+  }
+  function saveCanvas(btn, c, name, title) {
     c.toBlob(blob => {
       if (!blob) return;
       let file = null; try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { /* 오래된 브라우저 */ }
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: title + ' Pace band', text: 'runjisu.com' }).catch(() => {});
+        navigator.share({ files: [file], title: title, text: 'runjisu.com' }).catch(() => {});
         return;
       }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -1667,6 +1670,9 @@
     let sent = false;
     ta.addEventListener('change', () => { if (!sent && st.text) { sent = true; track('crew_groups', { n: Core.parseCrew(ta.value, num(ds.value)).members.length }); } });
   })();
+
+  /* 한국어 화면의 훈련 코치·레이스 해부(coach.js)가 같은 저장소와 도구를 쓰게 한다 */
+  window.RJ = { store, track, copyText, evalHome, loadHome, currentIndex, saveBand, saveCanvas, refreshers, fmt: { pace: Core.fmtPace, time: Core.fmtTime } };
 
   /* ───────── 화면 전환: 한 장에 여러 화면이 들어 있을 때만 ───────── */
   const views = $$('[data-view]');

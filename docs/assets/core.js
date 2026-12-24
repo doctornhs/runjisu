@@ -576,7 +576,7 @@ const Core = (() => {
   return {
     runIndex, raceMinutes, paces, predictions, RACES, kmh, GATES, gate, pmGrade, dailyMeans, skyText, runTip, sunTimes, metNow, parseCrew, crewGroups,
     feelsLike, dewPoint, kst, metHours, omHours, runScore, isDark, outfit, heatAdjust, dayScores, SCORE_LABELS,
-    splits, goalCheck, weekPlan,
+    splits, goalCheck, weekPlan, buildSession,
     dayNum, weekIdx, dayLabel, logStats,
     FRIEND, peerRow, peerPercentile, fitnessAge, nextTier, cooper, rockport,
     estMaxHr, hrZones, spike, shoeStatus, SHOE_TYPES,

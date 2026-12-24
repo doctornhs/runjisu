@@ -699,6 +699,7 @@ def shorts_home():
   </section>
 """
 
+COACH_ICON = '<path d="M5 4h14v16H5z"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/>'
 def home_show():
     """첫 화면 맨 위: 소개, 바로 가기 버튼, 숫자 몇 개, 최신 쇼츠 한 편(한국어 사이트만)"""
     if L() != 'ko' or not CUR.get('site'):
@@ -706,25 +707,25 @@ def home_show():
     e = html.escape
     fk = VIDEOS.get('featured') or max(VIDEOS['videos'], key=lambda k: VIDEOS['videos'][k].get('ep', 0))
     fv = VIDEOS['videos'][fk]
-    n_tools = sum(1 for v in VIEWS if v[2] and v[0] not in ('home', 'tools', 'about', 'terms', 'injury', 'gear'))
+    n_tools = sum(1 for v in VIEWS if v[2] and v[0] not in ('home', 'tools', 'about', 'terms', 'injury', 'gear')) + len(KO_APPS)
     stats = [(f'{n_tools}', '계산 도구'), (f'{len(VIDEOS["videos"])}', '러닝 쇼츠'), (f'{len(SCIENCE["articles"])}', '러닝 과학 글'), (f'{len(INJURIES)}', '부상 가이드')]
     dl = ''.join(f'<div><dt>{e(l)}</dt><dd class="num">{e(n)}</dd></div>' for n, l in stats)
     tiles = [('goals', '목표 페이스', '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M18.5 6.5l1.5-1.5"/>'),
              ('calendar', '대회 일정', '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
-             ('plan', '주간 훈련표', '<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>'),
+             ('coach', '훈련 코치', COACH_ICON),
+             ('autopsy', '레이스 해부', '<path d="M4 20V11M9.5 20V5M15 20v-7M20.5 20v-4"/>'),
              ('race', '대회 구간표', '<path d="M5 20V4M5 4h11l-2 3.5 2 3.5H5"/>'),
              ('injury', '러닝 부상', '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>'),
              ('heart', '심박 존', '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M6 12h3l1.5-2.5 2 4.5 1.5-2h4"/>'),
-             ('shoes', '신발 교체', '<path d="M3.5 16.5V12l4-1 3 2.5 6 1.5a3.5 3.5 0 0 1 3 3.5v.5h-16z"/><path d="M3.5 18.5h16"/>'),
              ('news', '마라톤 뉴스', NEWS_ICON)]
     tl = ''.join(f'<a href="#{v}" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true">{ic}</svg><span>{e(lab)}</span></a>' for v, lab, ic in tiles)
-    return f"""  <section class="show" aria-labelledby="show-h">
+    return coach_slot() + f"""  <section class="show" aria-labelledby="show-h">
     <div class="show-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="show-copy">
       <p class="show-eye"><span class="live" aria-hidden="true"></span>정형외과 전문의가 만든 러닝 계산기</p>
       <p class="show-h" id="show-h">기록은 숫자로,<br><em>몸은 과학으로.</em></p>
-      <p class="show-lead">기록 하나로 훈련 페이스와 예상 기록을 뽑고, 1분 쇼츠로 러닝 과학과 부상을 익힙니다. 가입 없이 무료로 씁니다.</p>
-      <div class="show-cta"><a class="btn big" href="#calc">내 {e(brand())} 계산하기</a><a class="btn ghost big" href="#shorts"><span aria-hidden="true">▶</span> 러닝 쇼츠 보기</a></div>
+      <p class="show-lead">대회를 고르면 그날까지 매일 뭘 뛸지 알려 드립니다. 아프면 계획도 바뀝니다. 가입 없이 무료로 씁니다.</p>
+      <div class="show-cta"><a class="btn big" href="#coach">내 훈련 계획 만들기</a><a class="btn ghost big" href="#calc">내 {e(brand())} 계산하기</a></div>
       <dl class="show-stats">{dl}</dl>
     </div>
     <figure class="show-phone">
@@ -1568,6 +1569,9 @@ def band_html(r, name, year, goals):
             f'      <div class="band-btns">{btns}<a class="btn small" href="#race?rd={dist:g}&goal={goals[2] * 60}">다른 목표로 만들기 →</a></div>\n'
             f'      <p class="band-share"><button type="button" class="linkish" data-share-page data-share-text="{e(share)}">같이 준비하는 사람에게 이 쪽 보내기</button></p>\n    </div>\n')
 
+def coach_cta(r):
+    return f'    <div class="cta"><span><b>D-day까지 훈련 계획</b> 요일별로 짜 드립니다</span><a href="#coach?race={r["id"]}">이 대회 훈련 짜기 →</a></div>'
+
 def season_banner():
     """첫 화면: 가장 가까운 주요 대회(코스 정리된 곳) 두 곳의 D-day와 구간표 바로가기"""
     if L() != 'ko' or not CUR.get('site'):
@@ -1646,7 +1650,7 @@ def race_page(r, others):
         </tbody>
       </table>
     </div>
-{band_html(r, name, year, goals) if L() == 'ko' and CUR.get('site') else ''}    <div class="cta"><span>{e(T('이 대회를 준비하는 한 주 훈련표'))}</span><a href="#plan?pg={pg}">{e(T('주간 훈련표 만들기'))} →</a></div>
+{band_html(r, name, year, goals) if L() == 'ko' and CUR.get('site') else ''}{coach_cta(r) if L() == 'ko' and CUR.get('site') and r.get('date') and r['date'] > TODAY else f'''    <div class="cta"><span>{e(T('이 대회를 준비하는 한 주 훈련표'))}</span><a href="#plan?pg={pg}">{e(T('주간 훈련표 만들기'))} →</a></div>'''}
   </section>
   {picks_html('racepage', 'rp-kit') or f'''<section class="panel" aria-labelledby="rp-kit">
     <h2 id="rp-kit">{e(T('대회 날 챙길 것'))}</h2>
@@ -1717,11 +1721,50 @@ def race_major():
     return (f'    <h3 class="hmaj-h">{e(T("주요 대회 코스와 목표 페이스표"))}</h3>\n'
             f'    <ul class="hmaj" id="home-majors">{items}</ul>\n')
 
+# ───────── 훈련 코치와 레이스 해부(한국어만): src/ko/*.html, src/coach*.js ─────────
+KO_APPS = {
+    'coach': ('training-plan', '마라톤 훈련 계획표: 대회 날까지 매일 뭘 뛸지 짜 주는 런지수 코치',
+              '대회와 최근 기록, 달릴 수 있는 요일을 고르면 대회 날까지의 마라톤·하프·10K 훈련 계획을 페이스까지 짜 드립니다. 못 뛰거나 아픈 날을 누르면 계획이 바뀝니다. 가입 없이 무료.',
+              '런지수 코치', '대회 날까지, 오늘 뭘 뛸지'),
+    'autopsy': ('race-analysis', '마라톤 기록 분석: 5km 구간 기록으로 보는 레이스 해부',
+                '마라톤·하프·10K 통과 시각을 붙여 넣으면 페이스가 꺾인 지점, 레이스 유형, 가장 힘들었던 구간과 다음 대회 출발 페이스를 알려 드립니다. 가입 없이 무료.',
+                '레이스 해부', '어디서 무너졌고, 다음엔 어떻게 뛸까'),
+}
+KO_FAQ = {
+    'coach': [('계획대로 못 뛴 날은 어떻게 하나요?', '그냥 넘기면 됩니다. 다음 날에 몰아서 넣지 않습니다. 열흘 넘게 비었다면 코치가 지금 몸에 맞춰 다시 짜자고 묻습니다.'),
+              ('비가 오거나 너무 추운 날은요?', '러닝머신에서 같은 페이스로 달려도 됩니다. 요일을 하루 옮길 때는 강도 훈련과 장거리가 붙지 않게만 해 주세요.'),
+              ('기록은 어디에 저장되나요?', '이 기기의 브라우저에만 저장되고 서버로 보내지 않습니다. 브라우저 기록을 지우면 계획도 지워지니, 계획 화면의 옮길 링크를 메모장에 남겨 두면 안전합니다.'),
+              ('풀코스인데 30km 훈련이 없습니다.', '장거리를 150분에서 멈추기 때문입니다. 그보다 길면 회복에 드는 시간이 커져 다음 주 훈련을 망치기 쉽습니다. 대신 일부 장거리의 마지막을 대회 페이스로 달려 후반을 연습합니다.')],
+    'autopsy': [('어떤 기록을 붙여 넣나요?', '출발부터 잰 누적 통과 시각입니다. "10km 00:46:59"처럼 거리와 시간이 함께 있으면 읽습니다. 한 줄에 시각이 여럿이면 맨 앞 것을 씁니다.'),
+                ('시계 기록으로도 되나요?', '됩니다. 5km마다의 누적 시간을 칸에 적으세요. GPS 거리는 실제 코스보다 길게 나오기 쉬워 대회 표지판 기준이 더 정확합니다.'),
+                ('넣은 기록이 공개되나요?', '아니요. 이 기기 안에서만 계산하고 저장합니다. 이미지로 저장해 직접 공유할 때만 밖으로 나갑니다.')],
+}
+def ko_app_html(k):
+    faq = ''.join(f'    <details><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>\n' for q, a in KO_FAQ[k])
+    return read(SRC, 'ko', k + '.html').replace('{{faq}}', faq.rstrip('\n'))
+def ko_app_races():
+    """코치가 고를 수 있는 대회: 날짜가 정해진 앞으로의 주요 대회"""
+    out = []
+    for r in sorted((r for r in RACE_DATA['races'] if r.get('date') and r['date'] > TODAY), key=lambda r: r['date']):
+        ev = r['events']; m = [v for t, v in (('풀', 42195), ('하프', 21097.5), ('10km', 10000), ('5km', 5000)) if t in ev.split(' · ')]
+        if m: out.append({'id': r['id'], 'name': r['name'] + ' ' + r['date'][:4], 'date': r['date'], 'm': m})
+    return out
+def ko_app_links(root, site=True):
+    g = lambda p: root + p + '/'
+    d = {'start': g('guide/start-running-8-weeks'), 'after': g('guide/after-the-marathon'), 'raceday': g('guide/race-day'), 'injury': g('running-injuries')}
+    if site: d.update({'coach': g('training-plan'), 'autopsy': g('race-analysis'), 'race': g('race-pace')})
+    return d
+def coach_slot():
+    """첫 화면 맨 위: 계획이 있으면 '오늘의 훈련'이 들어올 자리(없으면 비어 있다)"""
+    return ("  <div id=\"coach-home\" hidden></div>\n  <script>try{var c=localStorage.getItem('rj:coach');if(c&&c!=='null')document.documentElement.classList.add('has-coach')}catch(e){}</script>\n")
+
 def hub_html(flags):
     out = render(i18n.tr_html(read(SRC, 'views', '_hub.html'), L()), flags).rstrip()
     if L() == 'ko' and flags.get('site'):          # 러닝 날씨 쪽은 한국어 사이트에만 있다
         card = ('<a href="/running-weather/"><b>오늘 몇 시에 달리면 좋을까</b><span>체감 온도, 습기, 바람, 비, 미세먼지를 묶은 러닝 점수와 옷차림, '
-                '앞으로 24시간 좋은 시간을 봅니다.</span><i>러닝 날씨 →</i></a>')
+                '앞으로 24시간 좋은 시간을 봅니다.</span><i>러닝 날씨 →</i></a>'
+                '<a href="#coach"><b>대회 날까지 오늘 뭘 뛸까</b><span>대회와 기록을 고르면 훈련을 요일별로 짜고, 못 뛰거나 아픈 날에 맞춰 바꿉니다.</span><i>런지수 코치 →</i></a>'
+                '<a href="#autopsy"><b>어디서 페이스가 꺾였을까</b><span>통과 시각을 붙여 넣으면 레이스 유형과 다음 출발 페이스를 짚어 드립니다.</span><i>레이스 해부 →</i></a>')
         out = out.replace('<nav class="next three" aria-label="그 밖의 도구">', '<nav class="next three" aria-label="그 밖의 도구">' + card, 1)
     return out
 
@@ -1745,7 +1788,7 @@ def view_html(vid, flags):
     extra = None
     if vid == 'calendar': extra = race_blocks(flags.get('site'))
     elif vid == 'goals': extra = {'goal_tables': goal_tables(flags.get('site'))}
-    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'race_major': race_major() if flags.get('site') else '', 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': (sci_home() + guide_home()) if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else '', 'home_show': home_show() if flags.get('site') else '', 'shorts_home': shorts_home() if flags.get('site') else ''}
+    elif vid == 'home': extra = {'hub': hub_html(flags), 'race_next': race_next(), 'race_major': race_major() if flags.get('site') else '', 'home_hubs': home_hubs() if flags.get('site') else '', 'sci_home': (sci_home() + guide_home()) if flags.get('site') else '', 'news_home': news_home() if flags.get('site') else '', 'home_show': home_show() if flags.get('site') else coach_slot(), 'shorts_home': shorts_home() if flags.get('site') else ''}
     elif vid == 'tools': extra = {'hub': hub_html(flags), 'sci_hub': (sci_home() + guide_home()) if flags.get('site') else ''}
     elif vid == 'terms': extra = {'terms_html': terms_html()}
     elif vid == 'injury': extra = {'injury_cards': injury_cards(flags.get('site'))}
@@ -1776,13 +1819,16 @@ def tabbar_html(current=None):
     cur = current if current in ids else 'tools' if current in others else None
     rows = []
     tabs = list(TABS)
+    if L() == 'ko':                                   # 한국어: 페이스 자리에 매일 여는 훈련 코치
+        tabs[2] = ('coach', '코치', COACH_ICON); ids = [t[0] for t in tabs]; others.append('goals'); others.append('autopsy')
+        cur = current if current in ids else 'tools' if current in others else None
     if L() == 'ko' and CUR.get('site') and cfg['indexNewsHub']:
         tabs.insert(2, ('news', '뉴스', NEWS_ICON)); ids.append('news')
         if current == 'news': cur = 'news'
     for vid, label, icon in tabs:
         also = f' data-also="{" ".join(others)}"' if vid == 'tools' else ''
         on = ' aria-current="page"' if vid == cur else ''
-        rows.append(f'    <a href="#{vid}" data-nav="{vid}"{also}{on}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span>{html.escape(label if vid == "news" else T(label))}</span></a>')
+        rows.append(f'    <a href="#{vid}" data-nav="{vid}"{also}{on}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span>{html.escape(label if vid in ("news", "coach") else T(label))}</span></a>')
     return '\n'.join(rows)
 def nav_html(current=None):
     label = {v[0]: v[2] for v in VIEWS}
@@ -1793,6 +1839,9 @@ def nav_html(current=None):
         also = f' data-also="{" ".join(others)}"' if vid == 'tools' else ''
         on = ' aria-current="page"' if vid == cur else ''
         rows.append(f'      <a href="#{vid}" data-nav="{vid}"{also}{on}>{html.escape(T(label[vid]))}</a>')
+        if vid == 'home' and L() == 'ko':
+            on = ' aria-current="page"' if current == 'coach' else ''
+            rows.append(f'      <a href="#coach" data-nav="coach"{on}>훈련 코치</a>')
         if vid == 'calendar' and L() == 'ko' and CUR.get('site') and cfg['indexNewsHub']:   # 검색 제외 중에는 아래쪽 링크로만
             on = ' aria-current="page"' if current == 'news' else ''
             rows.append(f'      <a href="#news" data-nav="news"{on}>마라톤 뉴스</a>')
@@ -1838,6 +1887,7 @@ FAVICON = "data:image/svg+xml," + (
 css = read(SRC, 'styles.css')
 core_js = read(SRC, 'core.js')
 app_js = read(SRC, 'app.js')
+coach_js = read(SRC, 'coach-core.js') + read(SRC, 'coach.js')
 shell = read(SRC, 'shell.html')
 
 def site_json(obj):
@@ -1847,15 +1897,15 @@ def site_json(obj):
 def build_artifact():
     CUR['lang'] = 'ko'; CUR['site'] = False
     flags = dict(FLAGS, site=False, artifact=True)
-    site = {'mode': 'artifact', 'lang': 'ko', 'brand': brand(), 'siteUrl': cfg['siteUrl'], 'partnerLinks': cfg['partnerLinks'], 'paths': None, 'pwa': False}
+    site = {'mode': 'artifact', 'lang': 'ko', 'brand': brand(), 'siteUrl': cfg['siteUrl'], 'partnerLinks': cfg['partnerLinks'], 'paths': None, 'pwa': False, 'races': ko_app_races(), 'links': ko_app_links(cfg['siteUrl'] + '/', False)}
     page = render(shell, flags, {
         'title': T('{brand} 러닝 계산기'),
         'description': T(VIEWS[0][4]),
         'head_extra': f'<link rel="icon" href="{FAVICON}">',
         'styles': '<style>\n' + css + '</style>',
         'nav': nav_html(), 'tabbar': tabbar_html(), 'langs': '', 'foot_news': '',
-        'views': '\n'.join(view_html(v, flags) for v in IDS),
-        'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script>\n{core_js}</script>\n<script>\n{app_js}</script>',
+        'views': '\n'.join([view_html(v, flags) for v in IDS] + [re.sub(r'<aside class="ad".*?</aside>\n?', '', ko_app_html(k), flags=re.S).replace(f'data-view="{k}"', f'data-view="{k}" hidden') for k in KO_APPS]),
+        'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script>\n{core_js}</script>\n<script>\n{app_js}</script>\n<script>\n{coach_js}</script>',
     })
     write(os.path.join(OUT, 'artifact', 'index.html'), page)
     return page
@@ -1931,13 +1981,14 @@ def build_site():
     for lang in LANGS:
         CUR['lang'] = lang; CUR['site'] = True
         scripts[lang] = (i18n.tr_js(core_js, lang), i18n.tr_js(app_js, lang))
-    ver = digest(css, *[a + b for a, b in scripts.values()], json.dumps(cfg, sort_keys=True))
+    ver = digest(css, coach_js, *[a + b for a, b in scripts.values()], json.dumps(cfg, sort_keys=True))
     write(os.path.join(site_dir, 'assets', 'site.css'), css)
     for lang, (cj, aj) in scripts.items():
         sfx = '' if lang == 'ko' else '.' + lang
         write(os.path.join(site_dir, 'assets', f'core{sfx}.js'), cj)
         write(os.path.join(site_dir, 'assets', f'app{sfx}.js'), aj)
 
+    write(os.path.join(site_dir, 'assets', 'coach.js'), coach_js)
     pages, meta = [], {}
     leftovers = {}
     def emit(lang, vid, path, title, desc, body=None, lds=(), nav=None, ko_only=False, og=None, noindex=False):
@@ -1999,7 +2050,7 @@ def build_site():
         elif vid == 'about':
             ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
                 {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq_items(body)]}
-        elif vid in ('race', 'plan', 'log', 'spike', 'shoes', 'heart', 'pace', 'fitage', 'crew'):
+        elif vid in ('race', 'plan', 'log', 'spike', 'shoes', 'heart', 'pace', 'fitage', 'crew', 'coach', 'autopsy'):
             ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': title, 'description': desc, 'inLanguage': lang,
                   'applicationCategory': 'HealthApplication', 'operatingSystem': 'All',
                   'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW'}}
@@ -2015,20 +2066,24 @@ def build_site():
                         f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{gid}');</script>")
         if cfg['adsenseClient']:
             head.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={html.escape(cfg["adsenseClient"])}" crossorigin="anonymous"></script>')
-        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather', 'guide') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
+        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather', 'guide', 'coach', 'autopsy') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
         langs = '' if not cfg['indexTranslations'] else ''.join(
             f'<a href="{(root + lpath(lx) + "/") if lpath(lx) else (root or "./")}" hreflang="{lx}" lang="{lx}"'
             f'{" aria-current=" + chr(34) + "true" + chr(34) if lx == lang else ""} title="{META[lx]["label"]}">{META[lx]["short"]}</a>' for lx in LANGS)
         site = {'mode': 'site', 'lang': lang, 'brand': brand(), 'siteUrl': cfg['siteUrl'], 'partnerLinks': cfg['partnerLinks'], 'paths': paths, 'pwa': True, 'sw': root + 'sw.js'}
+        has_coach = lang == 'ko' and vid in ('home', 'coach', 'autopsy')
+        if has_coach: site['links'] = ko_app_links(root)
+        if vid == 'coach': site['races'] = ko_app_races()
         if rn and 'data-rn' in body: site['reads'] = reads_map()
         page = render(i18n.tr_html(shell, lang), flags, {
             'title': full_title, 'description': desc, 'head_extra': '\n'.join(head),
             'styles': f'<link rel="stylesheet" href="{root}assets/site.css?v={ver}">',
             'nav': nav_html(nav or vid), 'tabbar': tabbar_html(nav or vid), 'langs': langs, 'views': body,
             'foot_news': '<a href="#news">마라톤 뉴스</a>' if lang == 'ko' and not cfg['indexNewsHub'] else '',
-            'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script src="{root}assets/core{sfx}.js?v={ver}" defer></script>\n<script src="{root}assets/app{sfx}.js?v={ver}" defer></script>',
+            'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script src="{root}assets/core{sfx}.js?v={ver}" defer></script>\n<script src="{root}assets/app{sfx}.js?v={ver}" defer></script>' + (f'\n<script src="{root}assets/coach.js?v={ver}" defer></script>' if has_coach else ''),
         })
         page = re.sub(r'href="#rp:([\w-]+)"', lambda m: f'href="{paths["calendar"]}{m.group(1)}/"', page)
+        if lang == 'ko': page = re.sub(r'href="#(coach|autopsy)(\?[^"#]*)?"', lambda m: f'href="{lroot}{KO_APPS[m.group(1)][0]}/{m.group(2) or ""}"', page)
         page = re.sub(r'href="#(' + '|'.join(IDS) + r')(\?[^"#]*)?"', lambda m: f'href="{paths[m.group(1)]}{(m.group(2) or "").replace("&", "&amp;")}"', page)
         if lang == 'ko': page = page.replace('href="#news"', f'href="{lroot}news/"')
         if lang != 'ko':
@@ -2081,6 +2136,10 @@ def build_site():
                 t, _, sub = a['title'].partition(':')
                 emit(lang, 'guide', gp['path'], gp['title'], gp['desc'], body=gp['body'], lds=gp['lds'], nav='tools', ko_only=True,
                      og=article_og(gp['path'], '러닝 가이드', t.strip(), sub.strip() or a['short']))
+        if lang == 'ko':                             # 훈련 코치·레이스 해부(한국어만)
+            for k, (path, title, desc, short, sub) in KO_APPS.items():
+                faq = [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in KO_FAQ[k]]}]
+                emit(lang, k, path, title, desc, body=ko_app_html(k), lds=faq, nav=k if k == 'coach' else 'tools', ko_only=True, og=article_og(path, '무료 러닝 도구', short, sub))
         if lang == 'ko':                             # 러닝 날씨(한국어만)
             wp = weather_page()
             emit(lang, 'weather', wp['path'], wp['title'], wp['desc'], body=wp['body'], lds=wp['lds'], nav='tools', ko_only=True,
@@ -2131,7 +2190,7 @@ def build_site():
         write(os.path.join(site_dir, f'manifest{sfx}.webmanifest'), json.dumps(manifest, ensure_ascii=False, indent=2))
     CUR['lang'] = 'ko'
     view_pages = [p for p in pages if not p.startswith(('en', 'ja', 'pace-chart/', 'running-injuries/'))]
-    precache = ['./'] + [p + '/' for p in view_pages if p] + [f'assets/site.css?v={ver}', f'assets/core.js?v={ver}', f'assets/app.js?v={ver}', 'manifest.webmanifest', 'icons/icon-192.png']
+    precache = ['./'] + [p + '/' for p in view_pages if p] + [f'assets/site.css?v={ver}', f'assets/core.js?v={ver}', f'assets/app.js?v={ver}', f'assets/coach.js?v={ver}', 'manifest.webmanifest', 'icons/icon-192.png']
     write(os.path.join(site_dir, 'sw.js'), read(SRC, 'pwa', 'sw.js').replace('__VERSION__', ver).replace('__PRECACHE__', json.dumps(precache)))
 
     # 아이콘과 공유 이미지

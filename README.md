@@ -136,3 +136,10 @@
 대회·글 공유 이미지(og.png, event-*.png)는 빌드할 때 rsvg-convert로 그립니다. 한글이 깨끗하게 나오려면 빌드하는 컴퓨터에 Noto Sans CJK 글꼴이 있어야 합니다(우분투: `sudo apt-get install fonts-noto-cjk`). 없으면 다른 글꼴로 대신 그려져 획이 뭉개질 수 있습니다.
 - `indexNewsHub: false` (2026-12-15): 마라톤 뉴스 목록(/news/)은 다른 매체 기사 요약이 대부분이라 검색에서 뺐습니다. 런지수가 직접 쓴 정리 글(/news/<id>/)은 그대로 검색에 나옵니다. 승인 뒤 `true`로 되돌릴 수 있습니다.
 - 부상 글 8편(2026-12-15): `src/data/guides.json`의 `injury:*`에 진료실 설명(h, p), 헷갈리는 통증·복귀 순서(sections), 전문의 메모(doc)를 넣었습니다. `sections`는 `{"h", "p", "items": [[굵은 글자, 설명]], "ol"}` 모양입니다.
+
+## 훈련 코치 · 레이스 해부 (한국어만)
+
+- `src/coach-core.js` 계획·조정·레이스 분석 계산, `src/coach.js` 화면, `src/ko/coach.html`·`src/ko/autopsy.html` 글.
+- 대회 목록은 `src/data/races.json`에서 날짜가 정해진 대회를 자동으로 씁니다.
+- 계산을 고친 뒤에는 `node test/coach.test.js`를 돌립니다. 무작위 계획 6,000개로 안전 규칙(한 번에 110% 이하, 힘든 날 연속 금지 등)을 검사합니다.
+- 기록은 방문자 기기(localStorage)에만 남습니다.
