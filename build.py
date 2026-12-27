@@ -2212,6 +2212,7 @@ def build_site():
     }, ensure_ascii=False, indent=2))
     view_pages = [p for p in pages if not p.startswith(('en', 'ja', 'pace-chart/', 'running-injuries/'))]
     precache = ['./'] + [p + '/' for p in view_pages if p] + [f'assets/site.css?v={ver}', f'assets/core.js?v={ver}', f'assets/app.js?v={ver}', f'assets/coach.js?v={ver}', f'assets/routine.js?v={ver}', 'manifest.webmanifest', 'icons/icon-192.png']
+    precache = list(dict.fromkeys(precache))       # 같은 주소가 두 번 있으면 서비스 워커 설치가 통째로 실패한다
     write(os.path.join(site_dir, 'sw.js'), read(SRC, 'pwa', 'sw.js').replace('__VERSION__', ver).replace('__PRECACHE__', json.dumps(precache)))
 
     # 아이콘과 공유 이미지
