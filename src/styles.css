@@ -578,7 +578,7 @@ html[lang="en"] body{word-break:normal}
 .hub-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .hub-links a{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .hub-links a:hover,.hub-links a[aria-current]{border-color:var(--accent);color:var(--accent)}
-.view-head h1 small{font-size:.55em;color:var(--ink-2);font-weight:700}
+.view-head h1 small{font-family:var(--font-body);font-size:.55em;color:var(--ink-2);font-weight:700}
 .ad-fit{display:flex;justify-content:center;align-items:center;min-height:100px;margin:18px 0;overflow:hidden}
 
 /* ── 쉽게 쓰기: 빠른 선택, 결과로 가기, 본문 바로가기, 글자 크게, 앱처럼 쓰기 ── */
@@ -588,8 +588,8 @@ html[lang="en"] body{word-break:normal}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
 .see-result{display:none;width:100%;margin-top:6px}
 @media (max-width:759px){.see-result{display:block}}
-.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}
-.skip:focus{left:12px}
+a.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}
+a.skip:focus{left:12px}
 main:focus{outline:none}
 .size-tg{margin-left:auto;margin-right:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;height:34px;min-width:44px;padding:0 9px;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
 .size-tg span{font-size:12px;margin-left:1px;vertical-align:super}
@@ -606,7 +606,7 @@ html.big{--ink-2:#2f3b50}
 .install-bar span{display:block;font-size:13px;color:var(--ink-2);line-height:1.5;margin-top:2px}
 .ib-x{border:0;background:transparent;color:var(--ink-2);font-size:22px;line-height:1;width:32px;height:32px;cursor:pointer;border-radius:8px}
 @media (min-width:760px){.install-bar{left:auto;right:24px;bottom:24px;max-width:420px}}
-@media print{.install-bar,.size-tg,.skip{display:none!important}}
+@media print{.install-bar,.size-tg,a.skip{display:none!important}}
 /* 러닝 과학 */
 .sci .kicker{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin:0 0 4px}
 .sci .lead{font-size:17px;line-height:1.75}

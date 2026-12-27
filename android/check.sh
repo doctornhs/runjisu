@@ -9,7 +9,7 @@ for i in $(seq 40); do [ "$(adb shell getprop init.svc.bootanim | tr -d '\r')" =
 adb shell settings put global hide_error_dialogs 1; adb shell am set-debug-app --persistent com.android.chrome
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c
 find() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "$1" | head -1 | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' '; }
-tap() { for i in $(seq ${2:-3}); do B=$(find "$1"); set -- "$1" "$2" $B; if [ -n "$6" ] && [ $(($6-$4)) -gt 20 ] && [ $((($4+$6)/2)) -lt 2120 ]; then adb shell input tap $((($3+$5)/2)) $((($4+$6)/2)); echo "눌렀음 $1"; sleep 3; return; fi; [ -n "$SW" ] && adb shell input swipe 540 1500 540 900 400; sleep 2; set -- "$1" "$2"; done; echo "못 찾음 $1"; }
+tap() { for i in $(seq ${2:-3}); do B=$(find "$1"); set -- "$1" "$2" $B; if [ -n "$6" ] && [ $(($6-$4)) -gt 20 ] && [ $((($4+$6)/2)) -lt ${LIM:-2120} ]; then adb shell input tap $((($3+$5)/2)) $((($4+$6)/2)); echo "눌렀음 $1"; sleep 3; return; fi; [ -n "$SW" ] && adb shell input swipe 540 1500 540 900 400; sleep 2; set -- "$1" "$2"; done; echo "못 찾음 $1"; }
 open() { adb shell am start -n com.runjisu.app/com.google.androidbrowserhelper.trusted.LauncherActivity -a android.intent.action.VIEW -d "$1" >/dev/null; sleep ${2:-12}; }
 {
 adb shell monkey -p com.runjisu.app -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 35; S 1-home
@@ -18,7 +18,7 @@ SW=1 tap '이 계획으로 시작하기' 8; sleep 2; S 3-plan
 open https://runjisu.com/ 12; S 4-today
 SW=1 tap '매일 알림 · 홈 화면 위젯' 6; sleep 2; S 5-reminder
 SW= tap '오늘의 훈련 알림' 3; S 6-permission; tap 'permission_allow_button' 3; S 7-on
-tap '홈 화면에 붙이기' 3; S 8-pin; tap '홈 화면에 추가|자동으로 추가|Add to home|automatically' 3
+tap "홈 화면에 붙이기" 3; S 8-pin; LIM=2380 tap '홈 화면에 추가|자동으로 추가|Add to home|automatically' 3
 adb shell am broadcast -n com.runjisu.app/.AlarmReceiver -a com.runjisu.app.REMIND; sleep 3
 adb shell cmd statusbar expand-notifications; sleep 3; S 9-notice; adb shell cmd statusbar collapse; sleep 1
 adb shell input keyevent HOME; sleep 5; S 10-widget
