@@ -774,8 +774,8 @@ html{scroll-padding-top:112px}
 @keyframes float{50%{transform:rotate(2.5deg) translateY(-8px)}}
 
 /* 바로 가기 타일 */
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media (min-width:860px){.tiles{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:860px){.tiles{grid-template-columns:repeat(9,minmax(0,1fr))}}
 .tile{display:grid;justify-items:center;gap:8px;padding:14px 6px 12px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--line) 75%,transparent);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;text-align:center;line-height:1.25;
   box-shadow:0 1px 2px rgba(16,26,43,.04),0 10px 24px -20px rgba(16,26,43,.3);transition:transform .15s ease,border-color .15s ease}
 .tile:hover{transform:translateY(-2px);border-color:var(--accent)}
@@ -1066,3 +1066,12 @@ input[type="time"]:focus{outline:2px solid var(--accent);outline-offset:1px;bord
 .rt-ring time{font-size:34px;font-weight:700;color:var(--accent)}
 .rt-ring h2{font:400 clamp(32px,9vw,44px)/1.15 var(--font-head)}
 .rt-ring .btn{min-height:52px;padding:0 22px}
+
+/* 첫 화면의 알람기 띠 */
+.alarm-bn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;border-radius:20px;background:#5fe0b5;color:#0c1631;text-decoration:none}
+.alarm-bn svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.alarm-bn b{display:block;font:400 clamp(21px,5.6vw,28px)/1.2 var(--font-head)}
+.alarm-bn small{display:block;font-size:14.5px;font-weight:600;line-height:1.45}
+.alarm-bn i{font-style:normal;font-weight:700;font-size:15px;padding:11px 15px;border-radius:12px;background:#0c1631;color:#fff}
+.alarm-bn:hover i{background:#1f2f5c}
+@media (max-width:430px){.alarm-bn{grid-template-columns:auto minmax(0,1fr)}.alarm-bn i{grid-column:1/-1;text-align:center}}

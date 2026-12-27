@@ -700,6 +700,11 @@ def shorts_home():
 """
 
 COACH_ICON = '<path d="M5 4h14v16H5z"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/>'
+ALARM_ICON = '<circle cx="12" cy="13.5" r="7"/><path d="M12 9.8v3.9l2.6 1.6M4 6.8 7 4.2M20 6.8l-3-2.6"/>'
+def alarm_banner():
+    """첫 화면 맨 위: Autophagy 알람기로 가는 큰 띠"""
+    return (f'  <a class="alarm-bn" href="#routine"><svg viewBox="0 0 24 24" aria-hidden="true">{ALARM_ICON}</svg>'
+            '<span><b>Autophagy 알람기</b><small>먹고, 달리고, 자는 시간을 알려 드립니다</small></span><i>알람 맞추기</i></a>\n')
 def home_show():
     """첫 화면 맨 위: 소개, 바로 가기 버튼, 숫자 몇 개, 최신 쇼츠 한 편(한국어 사이트만)"""
     if L() != 'ko' or not CUR.get('site'):
@@ -710,7 +715,8 @@ def home_show():
     n_tools = sum(1 for v in VIEWS if v[2] and v[0] not in ('home', 'tools', 'about', 'terms', 'injury', 'gear')) + len(KO_APPS)
     stats = [(f'{n_tools}', '계산 도구'), (f'{len(VIDEOS["videos"])}', '러닝 쇼츠'), (f'{len(SCIENCE["articles"])}', '러닝 과학 글'), (f'{len(INJURIES)}', '부상 가이드')]
     dl = ''.join(f'<div><dt>{e(l)}</dt><dd class="num">{e(n)}</dd></div>' for n, l in stats)
-    tiles = [('goals', '목표 페이스', '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M18.5 6.5l1.5-1.5"/>'),
+    tiles = [('routine', '알람기', ALARM_ICON),
+             ('goals', '목표 페이스', '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M18.5 6.5l1.5-1.5"/>'),
              ('calendar', '대회 일정', '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
              ('coach', '훈련 코치', COACH_ICON),
              ('autopsy', '레이스 해부', '<path d="M4 20V11M9.5 20V5M15 20v-7M20.5 20v-4"/>'),
@@ -719,7 +725,7 @@ def home_show():
              ('heart', '심박 존', '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M6 12h3l1.5-2.5 2 4.5 1.5-2h4"/>'),
              ('news', '마라톤 뉴스', NEWS_ICON)]
     tl = ''.join(f'<a href="#{v}" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true">{ic}</svg><span>{e(lab)}</span></a>' for v, lab, ic in tiles)
-    return coach_slot() + f"""  <section class="show" aria-labelledby="show-h">
+    return alarm_banner() + coach_slot() + f"""  <section class="show" aria-labelledby="show-h">
     <div class="show-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="show-copy">
       <p class="show-eye"><span class="live" aria-hidden="true"></span>정형외과 전문의가 만든 러닝 계산기</p>
@@ -1829,7 +1835,7 @@ def tabbar_html(current=None):
     rows = []
     tabs = list(TABS)
     if L() == 'ko':                                   # 한국어: 페이스 자리에 매일 여는 훈련 코치
-        tabs[2] = ('coach', '코치', COACH_ICON); ids = [t[0] for t in tabs]; others.append('goals'); others.append('autopsy')
+        tabs[2] = ('coach', '코치', COACH_ICON); tabs.insert(3, ('routine', '알람', ALARM_ICON)); ids = [t[0] for t in tabs]; others.append('goals'); others.append('autopsy')
         cur = current if current in ids else 'tools' if current in others else None
     if L() == 'ko' and CUR.get('site') and cfg['indexNewsHub']:
         tabs.insert(2, ('news', '뉴스', NEWS_ICON)); ids.append('news')
@@ -1837,7 +1843,7 @@ def tabbar_html(current=None):
     for vid, label, icon in tabs:
         also = f' data-also="{" ".join(others)}"' if vid == 'tools' else ''
         on = ' aria-current="page"' if vid == cur else ''
-        rows.append(f'    <a href="#{vid}" data-nav="{vid}"{also}{on}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span>{html.escape(label if vid in ("news", "coach") else T(label))}</span></a>')
+        rows.append(f'    <a href="#{vid}" data-nav="{vid}"{also}{on}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span>{html.escape(label if vid in ("news", "coach", "routine") else T(label))}</span></a>')
     return '\n'.join(rows)
 def nav_html(current=None):
     label = {v[0]: v[2] for v in VIEWS}
@@ -1851,6 +1857,8 @@ def nav_html(current=None):
         if vid == 'home' and L() == 'ko':
             on = ' aria-current="page"' if current == 'coach' else ''
             rows.append(f'      <a href="#coach" data-nav="coach"{on}>훈련 코치</a>')
+            on = ' aria-current="page"' if current == 'routine' else ''
+            rows.append(f'      <a href="#routine" data-nav="routine"{on}>알람기</a>')
         if vid == 'calendar' and L() == 'ko' and CUR.get('site') and cfg['indexNewsHub']:   # 검색 제외 중에는 아래쪽 링크로만
             on = ' aria-current="page"' if current == 'news' else ''
             rows.append(f'      <a href="#news" data-nav="news"{on}>마라톤 뉴스</a>')
@@ -2153,7 +2161,7 @@ def build_site():
         if lang == 'ko':                             # 훈련 코치·레이스 해부(한국어만)
             for k, (path, title, desc, short, sub) in KO_APPS.items():
                 faq = [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in KO_FAQ[k]]}]
-                emit(lang, k, path, title, desc, body=ko_app_html(k), lds=faq, nav=k if k == 'coach' else 'tools', ko_only=True, og=article_og(path, '무료 러닝 도구', short, sub))
+                emit(lang, k, path, title, desc, body=ko_app_html(k), lds=faq, nav=k if k in ('coach', 'routine') else 'tools', ko_only=True, og=article_og(path, '무료 러닝 도구', short, sub))
         if lang == 'ko':                             # 러닝 날씨(한국어만)
             wp = weather_page()
             emit(lang, 'weather', wp['path'], wp['title'], wp['desc'], body=wp['body'], lds=wp['lds'], nav='tools', ko_only=True,
