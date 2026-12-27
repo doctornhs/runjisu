@@ -260,6 +260,23 @@ if (typeof module !== 'undefined') module.exports = Coach;
   /* ───────── 오늘의 훈련 카드: 첫 화면과 코치 화면이 함께 쓴다 ───────── */
   const AREAS = [['무릎 앞', 'runners-knee'], ['무릎 바깥', 'it-band-syndrome'], ['정강이', 'shin-splints'], ['종아리', 'calf-strain'], ['아킬레스', 'achilles-tendinopathy'], ['발바닥', 'plantar-fasciitis'], ['허벅지 뒤', 'hamstring-strain'], ['고관절', 'hip-groin-pain']];
   let ui = { mode: '' };
+
+  /* ───────── 안드로이드 앱: 계획을 앱에 넘겨 매일 알림과 홈 화면 위젯에 쓴다 ───────── */
+  const inApp = !!RJ.inApp;
+  function appData() {
+    const c = cfg0(), p = load(); if (!c || !p) return 'none';
+    const z = p.paces, r = Math.round, pc = x => ({ T: r(z.t) + '-0', I: r(z.i) + '-0', M: r(z.m) + '-0', E: r(z.eFast) + '-' + r(z.eSlow), L: r(z.eFast) + '-' + r(z.eSlow) }[x.role] || '0-0');
+    return c.race.date.replace(/-/g, '') + '~' + p.all.map(x => [Coach.iso(x.dn).replace(/-/g, ''), x.role === 'off' ? 'O' : x.role, r(x.km * 10), pc(x), x.st ? x.st.s[0] : '-'].join('.')).join('_');
+  }
+  function toApp(host) {
+    const d = appData(); store.set('appSent', d);
+    location.href = 'intent://' + host + '?d=' + encodeURIComponent(d) + '#Intent;scheme=runjisu;package=com.runjisu.app;end';
+  }
+  if (inApp) document.addEventListener('click', e => {
+    if (e.target.closest('[data-app-remind]')) { track('app_remind'); toApp('reminder'); return; }
+    if (e.target.closest('a[href]')) return;
+    setTimeout(() => { const last = store.get('appSent', null); if (last && last !== appData()) toApp('sync'); }, 50);
+  });
   function todayCard(box, home) {
     const c = cfg0(), p = load();
     if (!c || !p) { box.innerHTML = ''; box.hidden = true; document.documentElement.classList.remove('has-coach'); return null; }
@@ -294,7 +311,7 @@ if (typeof module !== 'undefined') module.exports = Coach;
     const miss = p.all.filter(v => v.dn < t && v.dn >= t - 3 && !v.st && v.role !== 'R' && v.role !== 'off').pop();
     const ask = miss && left >= 0 && !p.stale ? `<p class="cd-ask">${dowL(miss.dn)}요일 ${KIND[miss.role]} ${km(miss.km)}km는 달렸나요? <button type="button" class="linkish" data-cd="late" data-d="${miss.d}" data-km="${miss.km}" data-role="${miss.role}">네, 달렸어요</button><button type="button" class="linkish" data-cd="lateno" data-d="${miss.d}">아니요</button></p>` : '';
     const stale = p.stale && left >= 7 ? `<p class="cd-ask">열흘 넘게 달린 기록이 없습니다. 놓친 훈련을 따라잡으려 하지 말고, 지금 몸에 맞춰 계획을 다시 짜세요. <button type="button" class="linkish" data-cd="replan">오늘부터 다시 맞추기</button></p>` : '';
-    box.innerHTML = `<section class="coach-day${ui.pop ? ' pop' : ''}" aria-label="오늘의 훈련">${head}<div class="cd-body">${body}</div>${ask}${stale}${strip}${home && left >= 0 ? `<a class="cd-all" href="${link('coach')}">대회까지 전체 계획 보기 →</a>` : ''}</section>`;
+    box.innerHTML = `<section class="coach-day${ui.pop ? ' pop' : ''}" aria-label="오늘의 훈련">${head}<div class="cd-body">${body}</div>${ask}${stale}${strip}${inApp && left >= 0 ? '<button type="button" class="btn cd-sub cd-app" data-app-remind>매일 알림 · 홈 화면 위젯</button>' : ''}${home && left >= 0 ? `<a class="cd-all" href="${link('coach')}">대회까지 전체 계획 보기 →</a>` : ''}</section>`;
     ui.pop = false;
     return p;
   }

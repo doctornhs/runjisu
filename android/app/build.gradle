@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.runjisu.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.runjisu.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // 배포용 서명 열쇠는 저장소에 두지 않는다. 여기서는 서명 없는 파일만 만든다.
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') } }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable' }
+}
+dependencies {
+    implementation 'com.google.androidbrowser:androidbrowserhelper:2.6.2'
+    testImplementation 'junit:junit:4.13.2'
+}

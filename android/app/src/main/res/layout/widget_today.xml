@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:orientation="vertical" android:gravity="center_vertical" android:padding="16dp">
+    <TextView android:id="@+id/w_top" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#b9c6f0" android:textSize="13sp"  android:text="오늘의 훈련" tools:ignore="HardcodedText" />
+    <TextView android:id="@+id/w_main" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#ffffff" android:textSize="21sp" android:textStyle="bold" android:layout_marginTop="4dp" android:text="장거리 15km" tools:ignore="HardcodedText" />
+    <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#dfe6fb" android:textSize="14sp" android:layout_marginTop="4dp" android:text="5:59~6:35/km" tools:ignore="HardcodedText" />
+</LinearLayout>

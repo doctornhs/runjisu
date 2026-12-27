@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="coach" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_coach">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.runjisu.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://runjisu.com/training-plan/" />
+    </shortcut>
+    <shortcut android:shortcutId="pace" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_pace">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.runjisu.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://runjisu.com/race-pace/" />
+    </shortcut>
+    <shortcut android:shortcutId="autopsy" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_autopsy">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.runjisu.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://runjisu.com/race-analysis/" />
+    </shortcut>
+    <shortcut android:shortcutId="race" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_race">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.runjisu.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://runjisu.com/marathon-schedule/" />
+    </shortcut>
+</shortcuts>

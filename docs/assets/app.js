@@ -1674,7 +1674,10 @@
   })();
 
   /* 한국어 화면의 훈련 코치·레이스 해부(coach.js)가 같은 저장소와 도구를 쓰게 한다 */
-  window.RJ = { store, track, copyText, evalHome, loadHome, currentIndex, saveBand, saveCanvas, refreshers, fmt: { pace: Core.fmtPace, time: Core.fmtTime } };
+  /* 안드로이드 앱에서 열렸는지: 첫 화면의 referrer 로만 알 수 있어 탭이 열려 있는 동안 적어 둔다 */
+  let inApp = false;
+  try { if (/^android-app:\/\/com\.runjisu\.app/.test(document.referrer)) { sessionStorage.setItem('rj:app', '1'); track('app_open'); } inApp = sessionStorage.getItem('rj:app') === '1'; } catch (e) { /* 저장소가 막힌 환경 */ }
+  window.RJ = { inApp, store, track, copyText, evalHome, loadHome, currentIndex, saveBand, saveCanvas, refreshers, fmt: { pace: Core.fmtPace, time: Core.fmtTime } };
 
   /* ───────── 화면 전환: 한 장에 여러 화면이 들어 있을 때만 ───────── */
   const views = $$('[data-view]');

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.runjisu.app",
+      "sha256_cert_fingerprints": ["61:33:4F:4E:3F:F9:E5:13:B4:7F:B9:34:39:8C:09:1C:06:7E:A9:79:46:01:7B:64:9B:2C:BE:A5:1E:D0:B4:AF"]
+    }
+  }
+]

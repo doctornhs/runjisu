@@ -2166,7 +2166,8 @@ def build_site():
     static = os.path.join(SRC, 'static')
     if os.path.isdir(static):
         for name in sorted(os.listdir(static)):
-            shutil.copy(os.path.join(static, name), os.path.join(site_dir, name))
+            src, dst = os.path.join(static, name), os.path.join(site_dir, name)
+            shutil.copytree(src, dst, dirs_exist_ok=True) if os.path.isdir(src) else shutil.copy(src, dst)
     # src/media/ 는 사이트의 /media/ 로 그대로 옮긴다(쇼츠 포스터 등 직접 둔 그림)
     media = os.path.join(SRC, 'media')
     if os.path.isdir(media):

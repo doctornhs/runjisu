@@ -1022,3 +1022,5 @@ html{scroll-padding-top:112px}
 
 .coach-day .linkish{margin:0 14px 0 0;padding:4px 0}
 .cd-done .linkish{display:inline-block}
+
+.cd-app{justify-self:start;margin-top:4px}

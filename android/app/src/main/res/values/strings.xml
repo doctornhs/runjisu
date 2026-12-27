@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">런지수</string>
+    <string name="start_url" translatable="false">https://runjisu.com/</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://runjisu.com\"}}]</string>
+    <string name="reminder_title">훈련 알림</string>
+    <string name="widget_name">오늘의 훈련</string>
+    <string name="widget_desc">대회까지 남은 날과 오늘 뛸 거리를 보여 줍니다.</string>
+    <string name="channel_name">오늘의 훈련</string>
+    <string name="channel_desc">훈련이 있는 날 정한 시각에 알려 줍니다.</string>
+    <string name="sc_coach">훈련 코치</string>
+    <string name="sc_pace">목표 페이스</string>
+    <string name="sc_autopsy">레이스 해부</string>
+    <string name="sc_race">대회 일정</string>
+</resources>
