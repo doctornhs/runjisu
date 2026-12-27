@@ -1,0 +1,123 @@
+/home/runner/work/runjisu/runjisu/android/app/build.gradle:8: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk 36
+        ~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdkVersion specifies that it has been tested with,
+   various compatibility modes kick in. This ensures that your application
+   continues to work, but it may look out of place. For example, if the
+   targetSdkVersion is less than 14, your app may get an option button in the
+   UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:3: Warning: Attribute shortcutId is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="coach" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_coach">
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:3: Warning: Attribute shortcutShortLabel is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="coach" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_coach">
+                                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:6: Warning: Attribute shortcutId is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="pace" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_pace">
+              ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:6: Warning: Attribute shortcutShortLabel is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="pace" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_pace">
+                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:9: Warning: Attribute shortcutId is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="autopsy" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_autopsy">
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:9: Warning: Attribute shortcutShortLabel is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="autopsy" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_autopsy">
+                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:12: Warning: Attribute shortcutId is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="race" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_race">
+              ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/shortcuts.xml:12: Warning: Attribute shortcutShortLabel is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="race" android:enabled="true" android:icon="@drawable/ic_bars_blue" android:shortcutShortLabel="@string/sc_race">
+                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/widget_today.xml:3: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:targetCellWidth="3" android:targetCellHeight="2" android:minResizeWidth="140dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/widget_today.xml:3: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:targetCellWidth="3" android:targetCellHeight="2" android:minResizeWidth="140dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/runjisu/runjisu/android/app/src/main/res/xml/widget_today.xml:4: Warning: Attribute previewLayout is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:updatePeriodMillis="10800000" android:initialLayout="@layout/widget_today" android:previewLayout="@layout/widget_today"
+                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/runjisu/runjisu/android/app/src/main/java/com/runjisu/app/ReminderActivity.java:25: Warning: Use SwitchCompat from AppCompat or MaterialSwitch from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+    private Switch sw;
+    ~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseSwitchCompatOrMaterialCode":
+   Use SwitchCompat from AppCompat or MaterialSwitch from Material library
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+/home/runner/work/runjisu/runjisu/android/app/src/main/AndroidManifest.xml:7: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
+        android:allowBackup="false" android:supportsRtl="false">
+                             ~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/home/runner/work/runjisu/runjisu/android/app/src/main/java/com/runjisu/app/ReminderActivity.java:100: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        time.setText("알림 시각  " + (h < 12 ? "오전 " : "오후 ") + (h % 12 == 0 ? 12 : h % 12) + ":" + (t % 60 < 10 ? "0" : "") + t % 60);
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+0 errors, 15 warnings

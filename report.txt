@@ -1,0 +1,43 @@
+args: [-p, com.runjisu.app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.runjisu.app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.runjisu.app"
+data="android.intent.category.LAUNCHER"
+눌렀음 이 계획으로 시작하기
+눌렀음 매일 알림 · 홈 화면 위젯
+눌렀음 오늘의 훈련 알림
+눌렀음 permission_allow_button
+눌렀음 홈 화면에 붙이기
+눌렀음 홈 화면에 추가|자동으로 추가|Add to home|automatically
+Broadcasting: Intent { act=com.runjisu.app.REMIND flg=0x400000 cmp=com.runjisu.app/.AlarmReceiver }
+Broadcast completed: result=0
+눌렀음 오늘은 쉴래요
+Starting: Intent { act=android.intent.action.VIEW dat=runjisu://sync/... }
+== 저장
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="asked" value="true" />
+    <string name="plan">20270321~20261227.L.110.400-440.s_20261229.E.50.400-440.-_20261231.T.50.334-0.-_20270102.E.50.400-440.-_20270103.L.110.400-440.-_20270105.E.35.400-440.-_20270107.T.50.334-0.-_20270109.E.35.400-440.-_20270110.L.84.400-440.-_20270112.E.55.400-440.-_20270114.T.50.334-0.-_20270116.E.55.400-440.-_20270117.L.120.400-440.-_20270119.E.45.400-440.-_20270121.I.75.308-0.-_20270123.E.45.400-440.-_20270124.L.130.400-440.-_20270126.E.50.400-440.-_20270128.I.75.308-0.-_20270130.E.50.400-440.-_20270131.L.140.400-440.-_20270202.E.50.400-440.-_20270204.T.50.334-0.-_20270206.E.50.400-440.-_20270207.L.105.400-440.-_20270209.E.60.400-440.-_20270211.T.70.334-0.-_20270213.E.60.400-440.-_20270214.L.150.400-440.-_20270216.E.50.400-440.-_20270218.M.95.358-0.-_20270220.E.50.400-440.-_20270221.L.165.400-440.-_20270223.E.65.400-440.-_20270225.T.80.334-0.-_20270227.E.65.400-440.-_20270228.L.180.400-440.-_20270302.E.55.400-440.-_20270304.M.90.358-0.-_20270306.E.55.400-440.-_20270307.L.145.400-440.-_20270309.E.60.400-440.-_20270311.M.70.358-0.-_20270313.E.60.400-440.-_20270314.L.95.400-440.-_20270316.M.60.358-0.-_20270318.E.45.400-440.-_20270321.R.422.0-0.-</string>
+    <boolean name="on" value="true" />
+</map>
+== 알람
+    RTC #34: Alarm{678557a type 1 origWhen 1798416060000 whenElapsed 56779063 com.runjisu.app}
+      tag=*alarm*:com.runjisu.app.MIDNIGHT
+      type=RTC origWhen=2026-12-28 00:01:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+    ELAPSED #35: Alarm{5702f21 type 3 origWhen 64853854 whenElapsed 64853854 android}
+      tag=*alarm*:com.android.server.timedetector.NetworkTimeUpdateService.action.POLL
+    RTC_WAKEUP #37: Alarm{56819d2 type 0 origWhen 1798441200000 whenElapsed 81919063 com.runjisu.app}
+      tag=*walarm*:com.runjisu.app.REMIND
+      type=RTC_WAKEUP origWhen=2026-12-28 07:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+    ELAPSED #38: Alarm{81ea159 type 3 origWhen 86400000 whenElapsed 86400000 com.google.android.gms}
+          type=RTC tag=*alarm*:com.runjisu.app.MIDNIGHT 
+== 오류
+12-27 08:16:14.592  6534  6534 D TWALauncherActivity: Using url from Manifest: https://runjisu.com/
+12-27 08:16:19.103  6555  6555 I cr_ChromeOriginVerifier: Verification skipped for https://runjisu.com due to command line flag.
+12-27 08:16:52.040  6534  6534 D TWALauncherActivity: Using url from Intent: https://runjisu.com/training-plan/
+12-27 08:17:20.095  6534  6534 D TWALauncherActivity: Using url from Intent: https://runjisu.com/
+12-27 08:18:14.947  6534  6534 D TWALauncherActivity: Using url from Intent: https://runjisu.com/race-analysis/
+12-27 08:18:27.251  6534  6534 D TWALauncherActivity: Using url from Intent: https://runjisu.com/
