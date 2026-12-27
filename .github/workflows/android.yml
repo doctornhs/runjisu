@@ -21,7 +21,8 @@ jobs:
       - name: 배포본을 시험용 열쇠로 서명
         run: |
           B=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
-          ${B}apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --out /tmp/check.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
+          keytool -genkeypair -keystore /tmp/check.jks -storepass android -alias check -keyalg RSA -keysize 2048 -validity 30 -dname CN=check
+          ${B}apksigner sign --ks /tmp/check.jks --ks-pass pass:android --out /tmp/check.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
       - name: 에뮬레이터 켤 준비
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
