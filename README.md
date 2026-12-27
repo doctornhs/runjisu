@@ -144,6 +144,13 @@
 - 계산을 고친 뒤에는 `node test/coach.test.js`를 돌립니다. 무작위 계획 6,000개로 안전 규칙(한 번에 110% 이하, 힘든 날 연속 금지 등)을 검사합니다.
 - 기록은 방문자 기기(localStorage)에만 남습니다.
 
+## Autophagy 알람기 (한국어만)
+
+- 주소는 `/autophagy-alarm/`. `src/routine-core.js`가 시간표와 캘린더 파일을 만들고, `src/routine.js`가 화면, `src/ko/routine.html`이 글입니다. 자주 묻는 질문은 `build.py`의 `KO_FAQ`에 있습니다.
+- 계산을 고친 뒤에는 `node test/routine.test.js`를 돌립니다. 안전 항목을 확인하지 않으면 긴 공복이 절대 켜지지 않는지도 검사합니다.
+- 이 쪽에서 홈 화면에 추가하면 `manifest.routine.webmanifest`에 따라 따로 된 앱으로 설치됩니다. 아이콘은 `src/pwa/routine-icon.svg`.
+- 화면 알람은 쪽이 열려 있을 때만 울립니다. 잠근 상태의 알림은 캘린더 파일(.ics)이 맡습니다.
+
 ## 안드로이드 앱
 
 - `android/`: runjisu.com을 전체 화면으로 여는 앱(Trusted Web Activity)에 훈련 알림과 홈 화면 위젯을 더한 것. 패키지 이름 `com.runjisu.app`. 화면은 사이트 그대로라 사이트를 고치면 앱을 다시 올리지 않아도 바뀝니다.

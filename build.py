@@ -1729,6 +1729,9 @@ KO_APPS = {
     'autopsy': ('race-analysis', '마라톤 기록 분석: 5km 구간 기록으로 보는 레이스 해부',
                 '마라톤·하프·10K 통과 시각을 붙여 넣으면 페이스가 꺾인 지점, 레이스 유형, 가장 힘들었던 구간과 다음 대회 출발 페이스를 알려 드립니다. 가입 없이 무료.',
                 '레이스 해부', '어디서 무너졌고, 다음엔 어떻게 뛸까'),
+    'routine': ('autophagy-alarm', 'Autophagy 알람기: 간헐적 단식·운동·수면 시간표와 알람',
+                '기상과 저녁 시각을 넣으면 공복, 운동, 커피 마감, 소등 시각을 요일별로 짜고 알려 드립니다. 캘린더 알림으로 저장하고 앱처럼 설치해 쓰세요. 정형외과 전문의가 만든 무료 도구.',
+                'Autophagy 알람기', '잠, 운동, 공복 시간을 하루 시간표로'),
 }
 KO_FAQ = {
     'coach': [('계획대로 못 뛴 날은 어떻게 하나요?', '그냥 넘기면 됩니다. 다음 날에 몰아서 넣지 않습니다. 열흘 넘게 비었다면 코치가 지금 몸에 맞춰 다시 짜자고 묻습니다.'),
@@ -1738,6 +1741,11 @@ KO_FAQ = {
     'autopsy': [('어떤 기록을 붙여 넣나요?', '출발부터 잰 누적 통과 시각입니다. "10km 00:46:59"처럼 거리와 시간이 함께 있으면 읽습니다. 한 줄에 시각이 여럿이면 맨 앞 것을 씁니다.'),
                 ('시계 기록으로도 되나요?', '됩니다. 5km마다의 누적 시간을 칸에 적으세요. GPS 거리는 실제 코스보다 길게 나오기 쉬워 대회 표지판 기준이 더 정확합니다.'),
                 ('넣은 기록이 공개되나요?', '아니요. 이 기기 안에서만 계산하고 저장합니다. 이미지로 저장해 직접 공유할 때만 밖으로 나갑니다.')],
+    'routine': [('16시간 공복이 더 좋은가요?', '길수록 좋다는 근거는 아직 부족합니다. 기본 시간표로 잠과 식사 시각부터 고르게 맞추고, 긴 공복은 안전 항목을 확인한 뒤 일주일에 며칠만 해 보세요.'),
+                ('공복에 달려도 되나요?', '건강한 성인이 짧고 편하게 달리는 정도라면 대개 괜찮습니다. 강도 높은 훈련이나 1시간이 넘는 달리기는 먹고 나가세요.'),
+                ('찬물 샤워는 왜 없나요?', '갑작스러운 찬물은 혈압과 심박을 급히 올릴 수 있어 누구에게나 권하지 않습니다. 짧은 찬물 샤워가 사람의 오토파지를 늘린다는 근거도 충분하지 않아 뺐습니다.'),
+                ('잠을 못 잤거나 계획이 틀어졌어요.', '그날은 공복과 강한 운동을 쉬고 제때 자는 것부터 챙기세요. 놓친 것을 다음 날 몰아서 하지 않아도 됩니다.'),
+                ('시간표는 어디에 저장되나요?', '이 기기의 브라우저에만 저장되고 서버로 보내지 않습니다. 브라우저 기록을 지우면 시간표도 지워집니다.')],
 }
 def ko_app_html(k):
     faq = ''.join(f'    <details><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>\n' for q, a in KO_FAQ[k])
@@ -1764,7 +1772,8 @@ def hub_html(flags):
         card = ('<a href="/running-weather/"><b>오늘 몇 시에 달리면 좋을까</b><span>체감 온도, 습기, 바람, 비, 미세먼지를 묶은 러닝 점수와 옷차림, '
                 '앞으로 24시간 좋은 시간을 봅니다.</span><i>러닝 날씨 →</i></a>'
                 '<a href="#coach"><b>대회 날까지 오늘 뭘 뛸까</b><span>대회와 기록을 고르면 훈련을 요일별로 짜고, 못 뛰거나 아픈 날에 맞춰 바꿉니다.</span><i>런지수 코치 →</i></a>'
-                '<a href="#autopsy"><b>어디서 페이스가 꺾였을까</b><span>통과 시각을 붙여 넣으면 레이스 유형과 다음 출발 페이스를 짚어 드립니다.</span><i>레이스 해부 →</i></a>')
+                '<a href="#autopsy"><b>어디서 페이스가 꺾였을까</b><span>통과 시각을 붙여 넣으면 레이스 유형과 다음 출발 페이스를 짚어 드립니다.</span><i>레이스 해부 →</i></a>'
+                '<a href="#routine"><b>몇 시에 먹고 달리고 잘까</b><span>공복, 운동, 커피 마감, 소등 시각을 요일별로 짜고 알려 드립니다.</span><i>Autophagy 알람기 →</i></a>')
         out = out.replace('<nav class="next three" aria-label="그 밖의 도구">', '<nav class="next three" aria-label="그 밖의 도구">' + card, 1)
     return out
 
@@ -1888,6 +1897,7 @@ css = read(SRC, 'styles.css')
 core_js = read(SRC, 'core.js')
 app_js = read(SRC, 'app.js')
 coach_js = read(SRC, 'coach-core.js') + read(SRC, 'coach.js')
+routine_js = read(SRC, 'routine-core.js') + read(SRC, 'routine.js')
 shell = read(SRC, 'shell.html')
 
 def site_json(obj):
@@ -1905,7 +1915,7 @@ def build_artifact():
         'styles': '<style>\n' + css + '</style>',
         'nav': nav_html(), 'tabbar': tabbar_html(), 'langs': '', 'foot_news': '',
         'views': '\n'.join([view_html(v, flags) for v in IDS] + [re.sub(r'<aside class="ad".*?</aside>\n?', '', ko_app_html(k), flags=re.S).replace(f'data-view="{k}"', f'data-view="{k}" hidden') for k in KO_APPS]),
-        'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script>\n{core_js}</script>\n<script>\n{app_js}</script>\n<script>\n{coach_js}</script>',
+        'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script>\n{core_js}</script>\n<script>\n{app_js}</script>\n<script>\n{coach_js}</script>\n<script>\n{routine_js}</script>',
     })
     write(os.path.join(OUT, 'artifact', 'index.html'), page)
     return page
@@ -1981,7 +1991,7 @@ def build_site():
     for lang in LANGS:
         CUR['lang'] = lang; CUR['site'] = True
         scripts[lang] = (i18n.tr_js(core_js, lang), i18n.tr_js(app_js, lang))
-    ver = digest(css, coach_js, *[a + b for a, b in scripts.values()], json.dumps(cfg, sort_keys=True))
+    ver = digest(css, coach_js, routine_js, *[a + b for a, b in scripts.values()], json.dumps(cfg, sort_keys=True))
     write(os.path.join(site_dir, 'assets', 'site.css'), css)
     for lang, (cj, aj) in scripts.items():
         sfx = '' if lang == 'ko' else '.' + lang
@@ -1989,6 +1999,7 @@ def build_site():
         write(os.path.join(site_dir, 'assets', f'app{sfx}.js'), aj)
 
     write(os.path.join(site_dir, 'assets', 'coach.js'), coach_js)
+    write(os.path.join(site_dir, 'assets', 'routine.js'), routine_js)
     pages, meta = [], {}
     leftovers = {}
     def emit(lang, vid, path, title, desc, body=None, lds=(), nav=None, ko_only=False, og=None, noindex=False):
@@ -2038,6 +2049,9 @@ def build_site():
             f'<link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png">',
             '<meta name="apple-mobile-web-app-capable" content="yes">', f'<meta name="apple-mobile-web-app-title" content="{html.escape(brand())}">',
         ]
+        if vid == 'routine':                          # 이 쪽에서 설치하면 알람기가 바로 열리는 앱이 된다
+            head = [h.replace(f'manifest{sfx}.webmanifest', 'manifest.routine.webmanifest').replace('icons/apple-touch-icon.png', 'icons/routine-180.png')
+                    .replace(f'app-title" content="{html.escape(brand())}"', 'app-title" content="Autophagy 알람기"') for h in head]
         if lang == 'ko':
             head.append(f'<link rel="alternate" type="application/rss+xml" title="{html.escape(BRAND)}" href="{root}feed.xml">')
         if lang == 'ko' and vid == 'home' and cfg['googleVerification']:
@@ -2050,7 +2064,7 @@ def build_site():
         elif vid == 'about':
             ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
                 {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq_items(body)]}
-        elif vid in ('race', 'plan', 'log', 'spike', 'shoes', 'heart', 'pace', 'fitage', 'crew', 'coach', 'autopsy'):
+        elif vid in ('race', 'plan', 'log', 'spike', 'shoes', 'heart', 'pace', 'fitage', 'crew', 'coach', 'autopsy', 'routine'):
             ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': title, 'description': desc, 'inLanguage': lang,
                   'applicationCategory': 'HealthApplication', 'operatingSystem': 'All',
                   'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW'}}
@@ -2066,7 +2080,7 @@ def build_site():
                         f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{gid}');</script>")
         if cfg['adsenseClient']:
             head.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={html.escape(cfg["adsenseClient"])}" crossorigin="anonymous"></script>')
-        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather', 'guide', 'coach', 'autopsy') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
+        lpath = lambda lx: full_path(lx, ('tools' if vid in ('science', 'news', 'column', 'weather', 'guide', 'coach', 'autopsy', 'routine') else 'marathon-schedule') if ko_only and lx != 'ko' else path)
         langs = '' if not cfg['indexTranslations'] else ''.join(
             f'<a href="{(root + lpath(lx) + "/") if lpath(lx) else (root or "./")}" hreflang="{lx}" lang="{lx}"'
             f'{" aria-current=" + chr(34) + "true" + chr(34) if lx == lang else ""} title="{META[lx]["label"]}">{META[lx]["short"]}</a>' for lx in LANGS)
@@ -2080,10 +2094,10 @@ def build_site():
             'styles': f'<link rel="stylesheet" href="{root}assets/site.css?v={ver}">',
             'nav': nav_html(nav or vid), 'tabbar': tabbar_html(nav or vid), 'langs': langs, 'views': body,
             'foot_news': '<a href="#news">마라톤 뉴스</a>' if lang == 'ko' and not cfg['indexNewsHub'] else '',
-            'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script src="{root}assets/core{sfx}.js?v={ver}" defer></script>\n<script src="{root}assets/app{sfx}.js?v={ver}" defer></script>' + (f'\n<script src="{root}assets/coach.js?v={ver}" defer></script>' if has_coach else ''),
+            'scripts': f'<script>window.SITE={site_json(site)};</script>\n<script src="{root}assets/core{sfx}.js?v={ver}" defer></script>\n<script src="{root}assets/app{sfx}.js?v={ver}" defer></script>' + (f'\n<script src="{root}assets/coach.js?v={ver}" defer></script>' if has_coach else '') + (f'\n<script src="{root}assets/routine.js?v={ver}" defer></script>' if vid == 'routine' else ''),
         })
         page = re.sub(r'href="#rp:([\w-]+)"', lambda m: f'href="{paths["calendar"]}{m.group(1)}/"', page)
-        if lang == 'ko': page = re.sub(r'href="#(coach|autopsy)(\?[^"#]*)?"', lambda m: f'href="{lroot}{KO_APPS[m.group(1)][0]}/{m.group(2) or ""}"', page)
+        if lang == 'ko': page = re.sub(r'href="#(coach|autopsy|routine)(\?[^"#]*)?"', lambda m: f'href="{lroot}{KO_APPS[m.group(1)][0]}/{m.group(2) or ""}"', page)
         page = re.sub(r'href="#(' + '|'.join(IDS) + r')(\?[^"#]*)?"', lambda m: f'href="{paths[m.group(1)]}{(m.group(2) or "").replace("&", "&amp;")}"', page)
         if lang == 'ko': page = page.replace('href="#news"', f'href="{lroot}news/"')
         if lang != 'ko':
@@ -2190,8 +2204,14 @@ def build_site():
         }
         write(os.path.join(site_dir, f'manifest{sfx}.webmanifest'), json.dumps(manifest, ensure_ascii=False, indent=2))
     CUR['lang'] = 'ko'
+    rp_path, _t, rp_desc, rp_name, _s = KO_APPS['routine']
+    write(os.path.join(site_dir, 'manifest.routine.webmanifest'), json.dumps({
+        'id': f'/{rp_path}/', 'name': rp_name, 'short_name': rp_name, 'description': rp_desc, 'lang': 'ko', 'start_url': rp_path + '/', 'scope': './',
+        'display': 'standalone', 'background_color': '#edf0f4', 'theme_color': '#13265e',
+        'icons': [{'src': f'icons/routine-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for n, p in ((192, 'any'), (512, 'any'), (512, 'maskable'))],
+    }, ensure_ascii=False, indent=2))
     view_pages = [p for p in pages if not p.startswith(('en', 'ja', 'pace-chart/', 'running-injuries/'))]
-    precache = ['./'] + [p + '/' for p in view_pages if p] + [f'assets/site.css?v={ver}', f'assets/core.js?v={ver}', f'assets/app.js?v={ver}', f'assets/coach.js?v={ver}', 'manifest.webmanifest', 'icons/icon-192.png']
+    precache = ['./'] + [p + '/' for p in view_pages if p] + [f'assets/site.css?v={ver}', f'assets/core.js?v={ver}', f'assets/app.js?v={ver}', f'assets/coach.js?v={ver}', f'assets/routine.js?v={ver}', 'manifest.webmanifest', 'icons/icon-192.png']
     write(os.path.join(site_dir, 'sw.js'), read(SRC, 'pwa', 'sw.js').replace('__VERSION__', ver).replace('__PRECACHE__', json.dumps(precache)))
 
     # 아이콘과 공유 이미지
@@ -2200,6 +2220,7 @@ def build_site():
     og_svg = os.path.join(OUT, 'og.svg')
     write(og_svg, read(SRC, 'pwa', 'og.svg').replace('{{brand}}', html.escape(BRAND)).replace('{{brandLatin}}', html.escape(cfg['brandLatin'])))
     jobs = [('icon.svg', 'icons/icon-192.png', 192), ('icon.svg', 'icons/icon-512.png', 512), ('icon.svg', 'icons/apple-touch-icon.png', 180), ('icon-maskable.svg', 'icons/maskable-512.png', 512)]
+    jobs += [('routine-icon.svg', f'icons/routine-{n}.png', n) for n in (180, 192, 512)]
     try:
         for src, dst, size in jobs:
             subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), os.path.join(SRC, 'pwa', src), '-o', os.path.join(site_dir, dst)], check=True)
