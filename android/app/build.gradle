@@ -15,6 +15,6 @@ android {
     lint { abortOnError true; checkReleaseBuilds true; disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable' }
 }
 dependencies {
-    implementation 'com.google.androidbrowser:androidbrowserhelper:2.6.2'
+    implementation 'com.google.androidbrowser:androidbrowserhelper:2.5.0'
     testImplementation 'junit:junit:4.13.2'
 }
